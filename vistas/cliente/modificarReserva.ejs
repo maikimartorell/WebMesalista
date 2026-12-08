@@ -5,59 +5,129 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modificar reserva</title>
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 
 <body>
-    <h1>Modificar reserva</h1>
-
-    <form action="/modificarReserva/<%= reserva.id %>" method="POST">
-
-        <!-- FECHA -->
-        <label for="fecha">Fecha:</label>
-        <input type="date" id="fecha" name="fecha"
-            value="<%= reserva.date %>" required>
-
-        <!-- HORA -->
-        <label for="hora">Hora:</label>
-        <input type="time" id="hora" name="hora"
-            value="<%= reserva.time %>" required>
-
-        <!-- NUMERO DE COMENSALES -->
-        <label for="comensales">Número de comensales:</label>
-        <input type="number" id="comensales" name="comensales"
-            value="<%= reserva.party %>" min="1" required>
-
-        <!-- CONSENTIMIENTO -->
-        <h3>Preferencias de menú</h3>
-
-        <!-- OPCIONES DE MENU -->
-        <% configuracion.menu_options.forEach(opcion => { %>
-            <div>
-                <label>
-                    <input type="checkbox" name="menu_options"
-                        value="<%= opcion.id %>"
-                        class="opcion-menu"
-                        <%= reserva.menu_options &&
-                            reserva.menu_options.some(id =>
-                                Number(id) === Number(opcion.id)
-                            ) ? 'checked' : '' %>>
-                    <%= opcion.name %>
-                </label>
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
             </div>
-        <% }); %>
 
-        <!-- NOTA -->
-        <label for="nota">Nota adicional:</label>
-        <textarea id="nota" name="note" maxlength="200" class="nota-reserva"><%= reserva.note || '' %></textarea>
-        <br>
-        <label>
-            <input type="checkbox" name="consent" value="true" class="consentimiento" <%= reserva.consent === true || (reserva.menu_options && reserva.menu_options.length > 0) || reserva.note ? 'checked' : '' %>>
-            Acepto guardar mis preferencias de menú y notas.
-        </label>
-        <br>
-        <button type="submit">Guardar cambios</button>
-    </form>
-    <a href="/misReservas">Volver a mis reservas</a>
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/reservar">
+                    <button type="button">Reservar</button>
+                </a>
+
+                <a href="/misReservas">
+                    <button type="button">Mis reservas</button>
+                </a>
+
+                <a href="/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
+
+                <a href="/solicitarReservaGrupo">
+                    <button type="button">Reserva de grupo</button>
+                </a>
+
+                <a href="/misSolicitudesGrupo">
+                    <button type="button">Mis solicitudes</button>
+                </a>
+
+                <a href="/vincularReserva">
+                    <button type="button">Vincular reserva</button>
+                </a>
+
+                <form action="/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
+    <main>
+        <section>
+        <h1>Modificar reserva</h1>
+
+        <form action="/modificarReserva/<%= reserva.id %>" method="POST">
+
+            <!-- FECHA -->
+            <label for="fecha">Fecha:</label>
+            <input type="date" id="fecha" name="fecha"
+                value="<%= reserva.date %>" required>
+
+            <!-- HORA -->
+            <label for="hora">Hora:</label>
+            <input type="time" id="hora" name="hora"
+                value="<%= reserva.time %>" required>
+
+            <!-- NUMERO DE COMENSALES -->
+            <label for="comensales">Número de comensales:</label>
+            <input type="number" id="comensales" name="comensales"
+                value="<%= reserva.party %>" min="1" required>
+
+            <!-- CONSENTIMIENTO -->
+            <h3>Preferencias de menú</h3>
+
+            <!-- OPCIONES DE MENU -->
+            <% configuracion.menu_options.forEach(opcion => { %>
+                <div>
+                    <label>
+                        <input type="checkbox" name="menu_options"
+                            value="<%= opcion.id %>"
+                            class="opcion-menu"
+                            <%= reserva.menu_options &&
+                                reserva.menu_options.some(id =>
+                                    Number(id) === Number(opcion.id)
+                                ) ? 'checked' : '' %>>
+                        <%= opcion.name %>
+                    </label>
+                </div>
+            <% }); %>
+
+            <!-- NOTA -->
+            <label for="nota">Nota adicional:</label>
+            <textarea id="nota" name="note" maxlength="200" class="nota-reserva"><%= reserva.note || '' %></textarea>
+            <br>
+            <label>
+                <input type="checkbox" name="consent" value="true" class="consentimiento" <%= reserva.consent === true || (reserva.menu_options && reserva.menu_options.length > 0) || reserva.note ? 'checked' : '' %>>
+                Acepto guardar mis preferencias de menú y notas.
+            </label>
+            <br>
+            <button type="submit">Guardar cambios</button>
+        </form>
+        <a href="/misReservas">Volver a mis reservas</a>
+        </section>
+    </main>
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+
+        <div class="botones">
+            <a href="/trabajador">
+                <button type="button">Acceso para trabajadores y admin</button>
+            </a>
+        </div>
+
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
     <!-- VALIDAR CONSENTIMIENTO -->
     <script>
         document.querySelector('form').addEventListener('submit', function(event) {
