@@ -8,6 +8,7 @@
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
 </head>
 
 <body>
@@ -45,10 +46,12 @@
             </div>
         </nav>
     </header>
-
+<!--
     <main>
         <section>
-            <h1>Mi perfil</h1>
+            <div class="titulo">
+                <h1>Mi perfil</h1>
+            </div>
 
             <p>Bienvenido, <%= usuario.name %></p>
 
@@ -69,7 +72,7 @@
 
             <br>
 
-            <!-- ELIMINAR CUENTA -->
+           
             <form action="/eliminarCuenta" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.');">
                 <label for="password">Introduce tu contraseña para confirmar:</label>
                 <input type="password" id="password" name="password" required>
@@ -77,6 +80,50 @@
             </form>
         </section>
     </main>
+-->
+
+    <main>
+    <section class="centro">
+        <div class="titulo">
+            <h1>Mi perfil</h1>
+        </div>
+
+        <div class="tarjeta">
+            <h2 class="bienvenida">Bienvenido, <%= usuario.name %></h2>
+
+            <h2>Datos de tu cuenta</h2>
+
+            <div class="perfilDatos">
+                <p><strong>ID:</strong> <%= usuario.id %></p>
+                <p><strong>Nombre:</strong> <%= usuario.name %></p>
+                <p><strong>Correo:</strong> <%= usuario.email %></p>
+                <p><strong>Teléfono:</strong> <%= usuario.phone || 'No disponible' %></p>
+            </div>
+
+            <div class="botones">
+                <form action="/modificarPerfil" method="GET">
+                    <button type="submit">Modificar perfil</button>
+                </form>
+
+                <form action="/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+
+            <!-- ELIMINAR CUENTA -->
+            <form class="datos" action="/eliminarCuenta" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.');">
+                <a>¿Quieres eliminar tu cuenta?</a>
+                <label for="password">Introduce tu contraseña para confirmar:</label>
+                <input type="password" id="password" name="password" placeholder="Introduce tu contraseña" required>
+
+                <div class="botones">
+                    <button type="submit">Eliminar mi cuenta</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
 
     <footer>
         <div class="contacto">
