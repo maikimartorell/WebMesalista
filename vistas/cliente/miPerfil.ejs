@@ -1,39 +1,102 @@
 <!DOCTYPE html>
+
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi perfil - MesaLista</title>
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
 </head>
+
 <body>
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
 
-    <h1>Mi perfil</h1>
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-    <p>Bienvenido, <%= usuario.name %></p>
+            <div class="botones">
+                <a href="/reservar">
+                    <button type="button">Reservar</button>
+                </a>
 
-    <h2>Datos de tu cuenta</h2>
+                <a href="/misReservas">
+                    <button type="button">Mis reservas</button>
+                </a>
 
-    <p><strong>ID:</strong> <%= usuario.id %></p>
-    <p><strong>Nombre:</strong> <%= usuario.name %></p>
-    <p><strong>Correo:</strong> <%= usuario.email %></p>
-    <p><strong>Teléfono:</strong> <%= usuario.phone || 'No disponible' %></p>
+                <a href="/registro">
+                    <button type="button">Registrarse</button>
+                </a>
 
-    <form action="/modificarPerfil" method="GET">
-        <button type="submit">Modificar perfil</button>
-    </form>
+                <a href="/iniciarSesion">
+                    <button type="button">Iniciar sesión</button>
+                </a>
+            </div>
+        </nav>
+    </header>
 
-    <form action="/cerrarSesion" method="POST">
-        <button type="submit">Cerrar sesión</button>
-    </form>
+    <main>
+        <section>
+            <h1>Mi perfil</h1>
 
-    <br>
+            <p>Bienvenido, <%= usuario.name %></p>
 
-    <!-- ELIMINAR CUENTA -->
-    <form action="/eliminarCuenta" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.');">
-        <label for="password">Introduce tu contraseña para confirmar:</label>
-        <input type="password" id="password" name="password" required>
-        <button type="submit">Eliminar mi cuenta</button>
-    </form>
-    <a href="/">Volver al inicio</a>
+            <h2>Datos de tu cuenta</h2>
+
+            <p><strong>ID:</strong> <%= usuario.id %></p>
+            <p><strong>Nombre:</strong> <%= usuario.name %></p>
+            <p><strong>Correo:</strong> <%= usuario.email %></p>
+            <p><strong>Teléfono:</strong> <%= usuario.phone || 'No disponible' %></p>
+
+            <form action="/modificarPerfil" method="GET">
+                <button type="submit">Modificar perfil</button>
+            </form>
+
+            <form action="/cerrarSesion" method="POST">
+                <button type="submit">Cerrar sesión</button>
+            </form>
+
+            <br>
+
+            <!-- ELIMINAR CUENTA -->
+            <form action="/eliminarCuenta" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.');">
+                <label for="password">Introduce tu contraseña para confirmar:</label>
+                <input type="password" id="password" name="password" required>
+                <button type="submit">Eliminar mi cuenta</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+
+        <div class="botones">
+            <a href="/trabajador">
+                <button type="button">Acceso para trabajadores y admin</button>
+            </a>
+        </div>
+
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+<script src="/src/cliente/index.js"></script>
+
 </body>
 </html>
