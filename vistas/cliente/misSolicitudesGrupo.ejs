@@ -10,30 +10,28 @@
 <body>
 
     <h1>Mis solicitudes de grupo</h1>
-    <a href="/">Volver al inicio</a>
     <%
-        // SOLICITUDES QUE DEBEN APARECER EN EL APARTADO PRINCIPAL
+        //SOLICITUDES QUE DEBEN APARECER EN EL APARTADO PRINCIPAL
         const solicitudesActivas = solicitudes.filter(solicitud => {
             // SOLICITUDES QUE TODAVIA ESTAN PENDIENTES
             if (solicitud.status === 'pending') {
                 return true;
             }
-            // BUSCAR LA RESERVA ASOCIADA A LA SOLICITUD
+            //BUSCAR LA RESERVA ASOCIADA A LA SOLICITUD
             const reserva = reservas.find(
                 reserva => String(reserva.id) === String(solicitud.reservation_id)
             );
-            // SOLICITUDES ACEPTADAS CUYA RESERVA ESTA PENDIENTE DE PAGO
+            //SOLICITUDES ACEPTADAS CUYA RESERVA ESTA PENDIENTE DE PAGO
             return solicitud.status === 'accepted'
                 && reserva
                 && reserva.status === 'pending_payment';
         });
-        // SOLICITUDES ANTERIORES QUE NO TIENEN UNA RESERVA ASOCIADA
+        //SOLICITUDES ANTERIORES QUE NO TIENEN UNA RESERVA ASOCIADA
         const solicitudesAnteriores = solicitudes.filter(solicitud => {
             return ['expired', 'rejected', 'cancelled'].includes(solicitud.status)
                 && !solicitud.reservation_id;
         });
     %>
-
     <!-- SOLICITUDES DE GRUPO -->
     <!-- EN ESTA PAGINA MOSTRAMOS LAS SOLICITUDES DE GRUPO CADUCADAS, CANCELADAS, PENDIENTES Y ACEPTADAS PERO SIN HABER EFECTUADO EL PAGO -->
     <!-- UNA VEZ EFECTUADO EL PAGO, ESTA SOLICITUD PASA AL APARTADO MIS RESERVAS -->

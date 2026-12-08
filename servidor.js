@@ -19,6 +19,8 @@ app.set('trust proxy', 1);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'vistas'));
 app.use(express.static(path.join(__dirname, 'css')));
+app.use('/src', express.static('src'));
+app.use('/imagenes', express.static('imagenes'));
 
 //Permitir recibir datos de formularios
 app.use(express.urlencoded({ extended: true }));

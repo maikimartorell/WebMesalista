@@ -564,7 +564,6 @@ router.post('/vincularReserva', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //CONSULTAR MIS RESERVAS
 //////////////////////////////////////////////////////////////////////////////////
-
 router.get('/misReservas', async (req, res) => {
     //COMPROBAR QUE EL USUARIO HA INICIADO SESION
     if (!req.session.token) {
@@ -583,7 +582,6 @@ router.get('/misReservas', async (req, res) => {
                     try {
                         qrImagen = await QRCode.toDataURL(reserva.qr);
                     } catch (error) {
-                        console.error('Error al generar el QR:', error);
                     }
                 }
                 return {
@@ -594,11 +592,20 @@ router.get('/misReservas', async (req, res) => {
                 };
             })
         );
+        //RECUPERAR LOS MENSAJES DE LA SESION
+        const mensaje = req.session.mensaje;
+        const tipoMensaje = req.session.tipoMensaje;
+        //ELIMINAR LOS MENSAJES PARA QUE NO VUELVAN A APARECER
+        delete req.session.mensaje;
+        delete req.session.tipoMensaje;
+
         //MOSTRAR LA PAGINA DE MIS RESERVAS
         res.render('cliente/misReservas', {
             reservas: reservas,
             configuracion,
-            vinculada: req.query.vinculada
+            vinculada: req.query.vinculada,
+            mensaje,
+            tipoMensaje
         });
     } catch (error) {
         res.status(error.status || 500).send(
@@ -611,7 +618,6 @@ router.get('/misReservas', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //MODIFICAR UNA RESERVA
 //////////////////////////////////////////////////////////////////////////////////
-
 //MOSTRAR FORMULARIO PARA MODIFICAR UNA RESERVA
 router.get('/modificarReserva/:id', async (req, res) => {
     //COMPROBAR QUE EL USUARIO HA INICIADO SESION
@@ -662,9 +668,9 @@ router.post('/modificarReserva/:id', async (req, res) => {
         const nota = (req.body.note || '').trim();
         //COMPROBAR EL CONSENTIMIENTO
         if ((opcionesMenu.length > 0 || nota !== '') && !consentimiento) {
-            return res.status(400).send(
-                'Debes aceptar el consentimiento para guardar preferencias de menú o notas.'
-            );
+            req.session.mensaje = 'Debes aceptar el consentimiento para guardar preferencias de menú o notas.';
+            req.session.tipoMensaje = 'error';
+            return res.redirect('/modificarReserva/' + req.params.id);
         }
         //PREPARAR LOS DATOS PARA LA API
         const datos = {
@@ -676,18 +682,17 @@ router.post('/modificarReserva/:id', async (req, res) => {
             note: consentimiento ? nota : ''
         };
         //MODIFICAR LA RESERVA EN AZURE
-        await modificarReserva(
-            req.session.token,
-            req.params.id,
-            datos
-        );
-        //VOLVER A CONSULTAR MIS RESERVAS
-        res.redirect('/misReservas');
+        await modificarReserva(req.session.token, req.params.id, datos);
+        //GUARDAR EL MENSAJE DE EXITO
+        req.session.mensaje = 'La reserva se ha modificado correctamente.';
+        req.session.tipoMensaje = 'exito';
     } catch (error) {
-        res.status(error.status || 500).send(
-            error.message || 'No se ha podido modificar la reserva.'
-        );
+        //GUARDAR EL MENSAJE DE ERROR
+        req.session.mensaje = error.message || 'No se ha podido modificar la reserva.';
+        req.session.tipoMensaje = 'error';
     }
+    //VOLVER A MIS RESERVAS
+    res.redirect('/misReservas');
 });
 
 
@@ -695,50 +700,26 @@ router.post('/modificarReserva/:id', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //CANCELAR UNA RESERVA
 //////////////////////////////////////////////////////////////////////////////////
-
 router.post('/cancelarReserva', async (req, res) => {
-
     //COMPROBAR QUE EL USUARIO HA INICIADO SESION
     if (!req.session.token) {
         return res.redirect('/iniciarSesion');
     }
-
-    //RECUPERAR EL ID DE LA RESERVA QUE QUEREMOS CANCELAR
+    //RECUPERAR EL ID DE LA RESERVA
     const id = req.body.id;
-
     try {
         //CANCELAR LA RESERVA EN AZURE
         await cancelarReserva(req.session.token, id);
-
-        //VOLVER A MOSTRAR LAS RESERVAS ACTUALIZADAS
-        const resultado = await obtenerMisReservas(req.session.token);
-
-        const reservas = await Promise.all(
-            (resultado.reservations || []).map(async reserva => {
-                let qrImagen = null;
-                if (reserva.qr) {
-                    try {
-                        qrImagen = await QRCode.toDataURL(reserva.qr);
-                    } catch (error) {
-                        console.error('Error al generar el QR:', error);
-                    }
-                }
-                return {
-                    ...reserva,
-                    qrImagen: qrImagen
-                };
-            })
-        );
-        res.render('cliente/misReservas', {
-            reservas: reservas,
-            configuracion: await obtenerConfiguracion(),
-            mensaje: 'La reserva se ha cancelado correctamente.'
-        });
+        //GUARDAR EL MENSAJE DE EXITO
+        req.session.mensaje = 'La reserva se ha cancelado correctamente.';
+        req.session.tipoMensaje = 'exito';
     } catch (error) {
-        res.status(error.status || 500).send(
-            error.message || 'No se ha podido cancelar la reserva.'
-        );
+        //GUARDAR EL MENSAJE DE ERROR
+        req.session.mensaje = error.message || 'No se ha podido cancelar la reserva.';
+        req.session.tipoMensaje = 'error';
     }
+    //VOLVER A MIS RESERVAS
+    res.redirect('/misReservas');
 });
 
 

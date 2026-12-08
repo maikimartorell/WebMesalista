@@ -86,16 +86,11 @@
             <p>Capacidad total de las mesas: <%= reserva.max_capacity %></p>
             <!-- DATOS DE LLEGADA -->
             <h4>Información de llegada</h4>
-            <p>
-                Hora de llegada:
-                <%= reserva.arrived_at || 'Todavía no han llegado' %>
+            <p> Hora de llegada: <%= reserva.arrived_at || 'Todavía no han llegado' %>
             </p>
             <p>Franja de llegada:</p>
             <% if (reserva.arrival_window && reserva.arrival_window.length > 0) { %>
-                <p>
-                    Desde <%= reserva.arrival_window[0] %>
-                    hasta <%= reserva.arrival_window[1] %>
-                </p>
+                <p> Desde <%= reserva.arrival_window[0] %> hasta <%= reserva.arrival_window[1] %> </p>
             <% } else { %>
                 <p>No disponible.</p>
             <% } %>
@@ -107,11 +102,14 @@
             <% } %>
             <!-- OPCIONES DE MENU Y NOTAS -->
             <h4>Información adicional</h4>
-            <p>Opciones de menú:</p>
             <% if (reserva.menu_options && reserva.menu_options.length > 0) { %>
+                <p>Opciones de menú:</p>
                 <ul>
-                    <% reserva.menu_options.forEach(opcion => { %>
-                        <li>ID de opción de menú: <%= opcion %></li>
+                    <% reserva.menu_options.forEach(idOpcion => { %>
+                        <% const opcion = configuracion.menu_options.find(op => op.id === Number(idOpcion)); %>
+                        <% if (opcion) { %>
+                            <li><%= opcion.name %></li>
+                        <% } %>
                     <% }) %>
                 </ul>
             <% } else { %>

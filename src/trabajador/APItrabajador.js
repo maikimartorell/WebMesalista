@@ -210,11 +210,13 @@ router.get('/reservas', comprobarSesion, async (req, res) => {
         const token = req.session.panelToken;
         //CONSULTAR LAS RESERVAS MEDIANTE LA API
         const resultado = await consultarReservas(token, fecha, busqueda);
+        const configuracion = await obtenerConfiguracion();
         //MOSTRAR LAS RESERVAS
         res.render('trabajador/consultarReservas', {
             reservas: resultado.reservations,
             fecha: fecha,
             busqueda: busqueda,
+            configuracion,
             error: null
         });
     } catch (error) {
@@ -225,11 +227,12 @@ router.get('/reservas', comprobarSesion, async (req, res) => {
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
-        // MOSTRAR LA PAGINA CON EL ERROR
+        //MOSTRAR LA PAGINA CON EL ERROR
         res.status(error.status || 500).render('trabajador/consultarReservas', {
             reservas: [],
             fecha: fecha,
             busqueda: busqueda,
+            configuracion: { menu_options: [] },
             error: error.message
         });
     }
@@ -514,15 +517,21 @@ router.get('/consultarSala', comprobarSesion, async (req, res) => {
 //CONSULTAR SOLICITUDES DE RESERVAS DE GRUPO
 //////////////////////////////////////////////////////////////////////////////////
 router.get('/solicitudesGrupo', comprobarSesion, async (req, res) => {
+    //RECUPERAR LOS MENSAJES DE LA SESION
+    const mensaje = req.session.mensajeSolicitudesGrupo;
+    const tipoMensaje = req.session.tipoMensajeSolicitudesGrupo;
+    //ELIMINAR LOS MENSAJES PARA QUE NO SE REPITAN
+    delete req.session.mensajeSolicitudesGrupo;
+    delete req.session.tipoMensajeSolicitudesGrupo;
     try {
         // CONSULTAR LAS SOLICITUDES MEDIANTE LA API
-        const resultado = await consultarSolicitudesGrupo(
-            req.session.panelToken
-        );
+        const resultado = await consultarSolicitudesGrupo(req.session.panelToken);
         //MOSTRAR LAS SOLICITUDES
         res.render('trabajador/consultarSolicitudesGrupo', {
             solicitudes: resultado.requests,
-            error: null
+            error: null,
+            mensaje,
+            tipoMensaje
         });
     } catch (error) {
         //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
@@ -537,7 +546,9 @@ router.get('/solicitudesGrupo', comprobarSesion, async (req, res) => {
             'trabajador/consultarSolicitudesGrupo',
             {
                 solicitudes: [],
-                error: error.message || 'No se han podido consultar las solicitudes.'
+                error: error.message || 'No se han podido consultar las solicitudes.',
+                mensaje,
+                tipoMensaje
             }
         );
     }
@@ -651,31 +662,32 @@ router.post('/solicitudesGrupo/:id/aceptar', comprobarSesion, async (req, res) =
 router.post('/solicitudesGrupo/:id/rechazar', comprobarSesion, async (req, res) => {
     const idSolicitud = req.params.id;
     const reply = req.body.reply;
-    //Comprobar que se ha indicado un motivo
+    //COMPROBAR QUE SE HA INDICADO UN MOTIVO
     if (!reply || !reply.trim()) {
-        return res.status(400).send('Debes indicar el motivo del rechazo.');
+        req.session.mensajeSolicitudesGrupo = 'Debes indicar el motivo del rechazo.';
+        req.session.tipoMensajeSolicitudesGrupo = 'error';
+        return res.redirect('/trabajador/solicitudesGrupo');
     }
     try {
-        const resultado = await rechazarSolicitudGrupo(
-            req.session.panelToken,
-            idSolicitud,
-            reply.trim()
-        );
-        res.render('trabajador/resultadoRechazarSolicitudGrupo', {
-            solicitudes: resultado.requests,
-            error: null
-        });
+        //RECHAZAR LA SOLICITUD MEDIANTE LA API
+        await rechazarSolicitudGrupo(req.session.panelToken, idSolicitud, reply.trim());
+        // GUARDAR EL MENSAJE DE EXITO
+        req.session.mensajeSolicitudesGrupo = 'La solicitud de grupo se ha rechazado correctamente.';
+        req.session.tipoMensajeSolicitudesGrupo = 'exito';
     } catch (error) {
+        //SI EL TOKEN HA CADUCADO, CERRAR LA SESION LOCAL
         if (error.status === 401) {
             return req.session.destroy(() => {
                 res.clearCookie('connect.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).send(
-            error.message || 'No se ha podido rechazar la solicitud.'
-        );
+        //GUARDAR EL MENSAJE DE ERROR
+        req.session.mensajeSolicitudesGrupo = error.message || 'No se ha podido rechazar la solicitud.';
+        req.session.tipoMensajeSolicitudesGrupo = 'error';
     }
+    //VOLVER A CONSULTAR LAS SOLICITUDES
+    res.redirect('/trabajador/solicitudesGrupo');
 });
 
 

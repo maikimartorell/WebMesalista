@@ -9,6 +9,17 @@
 
 <body>
     <h1>Solicitudes de reservas de grupo</h1>
+    <% if (mensaje) { %>
+        <% if (tipoMensaje === 'exito') { %>
+            <p role="status">
+                <strong><%= mensaje %></strong>
+            </p>
+        <% } else { %>
+            <p role="alert">
+                <strong>Error: <%= mensaje %></strong>
+            </p>
+        <% } %>
+    <% } %>
     <% if (solicitudes.length === 0) { %>
         <p>No hay solicitudes de reservas de grupo.</p>
     <% } else { %>
@@ -23,7 +34,6 @@
             <h3>Datos de la solicitud</h3>
             <p>
                 <strong>Estado:</strong>
-
                 <% if (solicitud.status === 'pending') { %>
                     Pendiente
                 <% } else if (solicitud.status === 'accepted') { %>

@@ -7,10 +7,15 @@
 </head>
 <body>
     <h1>Mis reservas</h1>
+    <% if (mensaje) { %>
+        <% if (tipoMensaje === 'exito') { %>
+            <p role="status"> <strong><%= mensaje %></strong> </p>
+        <% } else { %>
+            <p role="alert"> <strong>Error: <%= mensaje %></strong> </p>
+        <% } %>
+    <% } %>
     <% if (vinculada === '1') { %>
-
         <p style="color: green;"> ¡La reserva se ha vinculado correctamente a tu cuenta! </p>
-
     <% } %>
     <% if (reservas.length > 0) { %>
         <% reservas.forEach(reserva => { %>
@@ -19,7 +24,23 @@
                 <p>Fecha: <%= reserva.date %></p>
                 <p>Hora: <%= reserva.time %></p>
                 <p>Comensales: <%= reserva.party %></p>
-                <p>Estado: <%= reserva.status %></p>
+                <p>Estado:
+                    <% if (reserva.status === 'confirmed') { %>
+                        Confirmada
+                    <% } else if (reserva.status === 'pending_payment') { %>
+                        Pendiente de pago
+                    <% } else if (reserva.status === 'seated') { %>
+                        En mesa
+                    <% } else if (reserva.status === 'completed') { %>
+                        Completada
+                    <% } else if (reserva.status === 'cancelled') { %>
+                        Cancelada
+                    <% } else if (reserva.status === 'no_show') { %>
+                        No presentado
+                    <% } else { %>
+                        <%= reserva.status %>
+                    <% } %>
+                </p>
                 <% if (reserva.menu_options && reserva.menu_options.length > 0) { %>
                     <p>Opciones de menú:</p>
                     <ul>
@@ -42,14 +63,24 @@
                     <p>El QR todavía no está disponible.</p>
                 <% } %>
             </div>
-            <form action="/cancelarReserva" method="POST">
-                <input type="hidden" name="id" value="<%= reserva.id %>">
-                <button type="submit">Cancelar reserva</button>
-            </form>
-            <% if (reserva.modifiable) { %>
-                <form action="/modificarReserva/<%= reserva.id %>" method="GET">
-                    <button type="submit">Modificar reserva</button>
+            <% if (reserva.status === 'confirmed') { %>
+                <form action="/cancelarReserva" method="POST">
+                    <input type="hidden" name="id" value="<%= reserva.id %>">
+                    <button type="submit">Cancelar reserva</button>
                 </form>
+                <% if (reserva.modifiable && !reserva.group) { %>
+                    <form action="/modificarReserva/<%= reserva.id %>" method="GET">
+                        <button type="submit">Modificar reserva</button>
+                    </form>
+                <% } %>
+                <% if (reserva.group) { %>
+                    <p>Para modificar esta reserva de grupo, contacta con el restaurante.</p>
+                <% } %>
+            <% } else if (reserva.status === 'pending_payment') { %>
+                <% if (reserva.payable) { %>
+                <% } else { %>
+                    <p>Pago pendiente. Visita "Mis solicitudes de grupo" para efectuar el pago.</p>
+                <% } %>
             <% } %>
             <hr>
         <% }); %>
