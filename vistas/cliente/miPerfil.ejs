@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi perfil - MesaLista</title>
+</head>
+<body>
+
+    <h1>Mi perfil</h1>
+
+    <p>Bienvenido, <%= usuario.name %></p>
+
+    <h2>Datos de tu cuenta</h2>
+
+    <p><strong>ID:</strong> <%= usuario.id %></p>
+    <p><strong>Nombre:</strong> <%= usuario.name %></p>
+    <p><strong>Correo:</strong> <%= usuario.email %></p>
+    <p><strong>Teléfono:</strong> <%= usuario.phone || 'No disponible' %></p>
+
+    <form action="/modificarPerfil" method="GET">
+        <button type="submit">Modificar perfil</button>
+    </form>
+
+    <form action="/cerrarSesion" method="POST">
+        <button type="submit">Cerrar sesión</button>
+    </form>
+
+    <br>
+
+    <!-- ELIMINAR CUENTA -->
+    <form action="/eliminarCuenta" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.');">
+        <label for="password">Introduce tu contraseña para confirmar:</label>
+        <input type="password" id="password" name="password" required>
+        <button type="submit">Eliminar mi cuenta</button>
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi perfil - MesaLista</title>
+</head>
+
+<body>
+    <h1>Mi perfil</h1>
+    <h2>Datos de mi cuenta</h2>
+    <p>
+        <strong>Identificador:</strong>
+        <%= usuario.id %>
+    </p>
+    <p>
+        <strong>Nombre:</strong>
+        <%= usuario.name %>
+    </p>
+    <p>
+        <strong>Correo electrónico:</strong>
+        <%= usuario.email %>
+    </p>
+    <p>
+        <strong>Rol:</strong>
+        <%= usuario.role %>
+    </p>
+    <p>
+        <strong>Estado de la cuenta:</strong>
+        <% if (usuario.active) { %>
+            Activa
+        <% } else { %>
+            Inactiva
+        <% } %>
+    </p>
+    <br>
+    <a href="/trabajador">Volver al inicio</a>
+</body>
+</html>

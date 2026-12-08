@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar reserva de grupo</title>
+</head>
+
+<body>
+    <h1>Solicitar reserva de grupo</h1>
+
+    <!-- MENSAJE DE CONFIRMACIÓN -->
+    <% if (typeof mensaje !== 'undefined') { %>
+        <h2><%= mensaje %></h2>
+        <p>Recuerda que la solicitud debe ser revisada por el restaurante.</p>
+        <a href="/">Volver al inicio</a>
+    <% } else { %>
+        <!-- FORMULARIO PARA CONSULTAR LOS HORARIOS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
+        <!-- FORMULARIO PARA CONSULTAR LOS HORARIOS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
+        <h2>1. Selecciona una fecha</h2>
+        <form action="/consultarHorariosGrupo" method="POST">
+            <label for="fecha">Fecha:</label>
+            <input type="date" id="fecha" name="fecha" value="<%= fecha %>" min="<%= configuracion.today %>" required>
+            <button type="submit">Consultar horarios</button>
+        </form>
+
+        <!-- FORMULARIO PARA SOLICITAR LA RESERVA!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
+        <!-- FORMULARIO PARA SOLICITAR LA RESERVA!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
+        <% if (typeof horarios !== 'undefined') { %>
+            <h2>2. Completa los datos de la solicitud</h2>
+
+            <% if (horarios.length > 0) { %>
+                <form action="/solicitarReservaGrupo" method="POST">
+                    <!-- CONSERVAR LA FECHA SELECCIONADA -->
+                    <input type="hidden" name="fecha" value="<%= fecha %>">
+
+                    <!-- SELECCIONAR HORA -->
+                    <label for="hora">Hora:</label>
+                    <select id="hora" name="hora" required>
+                        <option value="">Selecciona una hora</option>
+                        <% horarios.forEach(hora => { %>
+                            <option value="<%= hora %>"> <%= hora %> </option>
+                        <% }); %>
+                    </select>
+
+                    <!-- NUMERO DE COMENSALES -->
+                    <label for="comensales">Número de comensales:</label>
+                    <input type="number" id="comensales" name="comensales" min="<%= configuracion.max_party + 1 %>" max="<%= configuracion.max_group_party %>" required>
+                    <p>
+                        Las solicitudes de grupo son para más de
+                        <%= configuracion.max_party %> personas y hasta
+                        <%= configuracion.max_group_party %>.
+                    </p>
+                    <!-- NOTA ADICIONAL -->
+                    <label for="note">Notas adicionales:</label>
+                    <textarea id="note" name="note" maxlength="200" placeholder="Indica alergias, intolerancias o cualquier otra necesidad..."></textarea>
+
+                    <!-- CONSENTIMIENTO -->
+                    <div>
+                        <input type="checkbox" id="consent" name="consent" value="true">
+                        <label for="consent">
+                            Acepto el tratamiento de la información adicional que he indicado.
+                        </label>
+                    </div>
+                    <button type="submit">Enviar solicitud</button>
+                </form>
+            <% } else { %>
+                <p>No hay horarios disponibles para la fecha seleccionada.</p>
+            <% } %>
+        <% } %>
+    <% } %>
+
+    <script>
+        // COMPROBAR EL CONSENTIMIENTO SI SE HA ESCRITO UNA NOTA
+        const formulario = document.querySelector('form[action="/solicitarReservaGrupo"]');
+
+        if (formulario) {
+            formulario.addEventListener('submit', function(event) {
+                const nota = document.getElementById('note').value.trim();
+                const consentimiento = document.getElementById('consent').checked;
+
+                if (nota && !consentimiento) {
+                    event.preventDefault();
+                    alert('Debes aceptar el consentimiento para enviar la nota.');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

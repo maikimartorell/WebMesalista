@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cerrar local - MesaLista</title>
+    <link rel="stylesheet" href="/trabajador.css">
+</head>
+
+<body>
+    <main>
+        <h1>Cerrar local</h1>
+        <p>
+            Introduce el PIN de cierre para finalizar las reservas
+            que se encuentren en curso.
+        </p>
+        <% if (error) { %>
+            <div class="mensaje error"> <p><%= error %></p> </div>
+        <% } %>
+        <% if (resultado) { %>
+            <div class="mensaje exito">
+                <h2>Local cerrado correctamente</h2>
+                <p>
+                    Se han finalizado
+                    <strong><%= resultado.completed %></strong>
+                    reservas.
+                </p>
+            </div>
+        <% } else { %>
+            <form action="/trabajador/cerrarLocal" method="POST">
+                <label for="pin">PIN de cierre:</label>
+                <input type="password" id="pin" name="pin" minlength="4" maxlength="8" pattern="[0-9]{4,8}" inputmode="numeric" autocomplete="off" required>
+                <button type="submit"> Confirmar cierre del local </button>
+            </form>
+        <% } %>
+        <p> <a href="/trabajador">Volver al panel del trabajador</a> </p>
+    </main>
+</body>
+</html>

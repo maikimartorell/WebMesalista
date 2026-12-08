@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión del personal</title>
+</head>
+<body>
+    <h1>Gestión del personal</h1>
+    <% if (error) { %>
+        <p><strong>Error:</strong> <%= error %></p>
+    <% } %>
+
+    <% if (mensaje) { %>
+        <p><strong><%= mensaje %></strong></p>
+    <% } %>
+    <h2>Crear cuenta del personal</h2>
+    <form action="/admin/personal/crear" method="POST">
+        <div>
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" name="nombre" required>
+        </div>
+        <div>
+            <label for="email">Correo electrónico:</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div>
+            <label for="contrasena">Contraseña:</label>
+            <input type="password" id="contrasena" name="contrasena" minlength="10" required>
+        </div>
+        <div>
+            <label for="rol">Rol:</label>
+            <select id="rol" name="rol" required>
+                <option value="staff">Trabajador</option>
+                <option value="admin">Administrador</option>
+            </select>
+        </div>
+        <button type="submit">Crear cuenta</button>
+    </form>
+    <h2>Cuentas del personal</h2>
+    <% if (personal && personal.length > 0) { %>
+        <% personal.forEach(persona => { %>
+            <hr>
+            <h3>Cuenta #<%= persona.id %></h3>
+            <form action="/admin/personal/<%= persona.id %>/modificar" method="POST">
+                <div>
+                    <label for="nombre-<%= persona.id %>">Nombre:</label>
+                    <input type="text" id="nombre-<%= persona.id %>" name="nombre" value="<%= persona.name %>" required>
+                </div>
+                <div>
+                    <label for="email-<%= persona.id %>">Correo electrónico:</label>
+                    <input type="email" id="email-<%= persona.id %>" value="<%= persona.email %>" disabled>
+                    <p>El correo electrónico no se puede modificar.</p>
+                </div>
+                <div>
+                    <label for="rol-<%= persona.id %>">Rol:</label>
+                    <select id="rol-<%= persona.id %>" name="rol" required>
+                        <option value="staff" <%= persona.role === 'staff' ? 'selected' : '' %>>
+                            Trabajador
+                        </option>
+                        <option value="admin" <%= persona.role === 'admin' ? 'selected' : '' %>>
+                            Administrador
+                        </option>
+                    </select>
+                </div>
+                <div>
+                    <label for="contrasena-<%= persona.id %>">Nueva contraseña:</label>
+                    <input type="password" id="contrasena-<%= persona.id %>" name="contrasena" minlength="10" placeholder="Dejar vacío para no cambiarla">
+                </div>
+                <div>
+                    <label for="activo-<%= persona.id %>">Estado:</label>
+                    <select id="activo-<%= persona.id %>" name="activo" required>
+                        <option value="true" <%= persona.active ? 'selected' : '' %>>
+                            Activa
+                        </option>
+                        <option value="false" <%= !persona.active ? 'selected' : '' %>>
+                            Desactivada
+                        </option>
+                    </select>
+                </div>
+                <button type="submit">Guardar cambios</button>
+            </form>
+        <% }) %>
+    <% } else if (!error) { %>
+        <p>No hay cuentas de personal registradas.</p>
+    <% } %>
+    <p> <a href="/admin">Volver al panel de administración</a> </p>
+</body>
+</html>

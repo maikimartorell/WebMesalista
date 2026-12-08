@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Reserva cancelada</title>
+</head>
+
+<body>
+    <h1>Resultado de la cancelación</h1>
+    <h2>La reserva se ha cancelado correctamente</h2>
+    <h3>Datos de la reserva</h3>
+    <p><strong>Identificador:</strong> <%= reserva.id %></p>
+    <p><strong>Nombre:</strong> <%= reserva.name %></p>
+    <p><strong>Teléfono:</strong> <%= reserva.phone %></p>
+    <p><strong>Fecha:</strong> <%= reserva.date %></p>
+    <p><strong>Hora:</strong> <%= reserva.time %></p>
+    <p><strong>Comensales:</strong> <%= reserva.party %></p>
+    <p><strong>Estado:</strong> <%= reserva.status %></p>
+    <a href="/trabajador/reservas">Volver a la agenda</a>
+    <br>
+    <a href="/trabajador/consultarSala">Consultar el plano de mesas</a>
+    <br>
+    <a href="/trabajador">Volver al inicio</a>
+</body>
+</html>

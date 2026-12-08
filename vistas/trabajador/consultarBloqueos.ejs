@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de bloqueos - MesaLista</title>
+
+    <style>
+        .zona {
+            background-color: white;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 10px;
+        }
+
+        .contenedor-plano {
+            overflow: auto;
+            padding: 10px;
+        }
+
+        .plano {
+            position: relative;
+            width: 1000px;
+            height: 620px;
+            background-color: #fafafa;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+        }
+
+        .mesa {
+            position: absolute;
+            width: 100px;
+            height: 80px;
+            border: 3px solid #757575;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            font-size: 13px;
+            text-align: center;
+            cursor: pointer;
+            color: #222;
+        }
+
+        .mesa.round {
+            border-radius: 50%;
+        }
+
+        .mesa.rect {
+            border-radius: 10px;
+        }
+
+        .mesa.libre {
+            background-color: #a5d6a7;
+            border-color: #388e3c;
+        }
+
+        .mesa.ocupada {
+            background-color: #ef9a9a;
+            border-color: #d32f2f;
+        }
+
+        .mesa.bloqueada {
+            background-color: #ffe082;
+            border-color: #f9a825;
+        }
+
+        .mesa.fuera-servicio {
+            background-color: #bdbdbd;
+            border-color: #616161;
+        }
+
+        .mesa.seleccionada,
+        .mesa-extra.seleccionada {
+            outline: 4px solid #1976d2;
+            outline-offset: 3px;
+        }
+
+        .mesa-extra {
+            padding: 15px;
+            border: 2px solid #757575;
+            border-radius: 8px;
+            min-width: 130px;
+            cursor: pointer;
+        }
+
+        .mesas-extra {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .mesa-extra.seleccionada {
+            background-color: #90caf9;
+        }
+
+        .mesa-extra.bloqueada {
+            background-color: #ffe082;
+            border-color: #f9a825;
+        }
+
+        .leyenda {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .elemento-leyenda {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-leyenda {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+        }
+
+        .seleccion {
+            background-color: #90caf9;
+            border: 2px solid #1976d2;
+        }
+
+        .ficha-mesa {
+            background-color: white;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 10px;
+        }
+
+        .mensaje-exito {
+            color: green;
+        }
+
+        .mensaje-error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Gestión de bloqueos</h1>
+    <% if (mensaje) { %>
+        <p class="mensaje-exito"><%= mensaje %></p>
+    <% } %>
+    <% if (error) { %>
+        <p class="mensaje-error"><%= error %></p>
+    <% } %>
+    <!-- CONSULTAR BLOQUEOS -->
+    <section>
+        <h2>Consultar bloqueos</h2>
+        <form action="/trabajador/bloqueos" method="GET">
+            <label for="date">Fecha:</label>
+            <input type="date" id="date" name="date" value="<%= fecha || '' %>" required>
+            <label for="time">Hora:</label>
+            <input type="time" id="time" name="time" value="<%= hora || '' %>" required>
+            <button type="submit">Consultar bloqueos</button>
+            <a href="/trabajador/bloqueos">Consultar todos</a>
+        </form>
+    </section>
+    <hr>
+
+    <!-- CREAR UN BLOQUEO -->
+    <section>
+        <h2>Crear un bloqueo</h2>
+        <form action="/trabajador/bloqueos/crear" method="POST" id="formCrearBloqueo">
+            <label for="fechaBloqueo">Fecha:</label>
+            <input type="date" id="fechaBloqueo" name="date" value="<%= fecha || '' %>" required>
+
+            <br><br>
+            <label for="from">Hora de inicio:</label>
+            <input type="time" id="from" name="from" required>
+            <br><br>
+            <label for="to">Hora de finalización:</label>
+            <input type="time" id="to" name="to" required>
+            <br><br>
+            <label for="reason">Motivo del bloqueo:</label>
+            <input type="text" id="reason" name="reason" maxlength="120" required>
+            <br><br>
+            <label>
+                <input type="checkbox" id="bloquearTodas" name="all" value="true">
+                Bloquear todas las mesas del restaurante
+            </label>
+            <hr>
+            <div id="seleccionMesas">
+                <h3>Seleccionar mesas</h3>
+                <p>
+                    Selecciona una o varias mesas del plano.
+                    Las mesas seleccionadas aparecerán marcadas en azul.
+                </p>
+                <div class="leyenda">
+                    <div class="elemento-leyenda">
+                        <div class="color-leyenda" style="background-color:#a5d6a7"></div>
+                        Disponible para bloquear
+                    </div>
+                    <div class="elemento-leyenda">
+                        <div class="color-leyenda" style="background-color:#ffe082"></div>
+                        Bloqueada
+                    </div>
+                    <div class="elemento-leyenda">
+                        <div class="color-leyenda seleccion"></div>
+                        Seleccionada
+                    </div>
+                </div>
+                <% const zonas = ['Sala', 'Terraza']; %>
+                <% zonas.forEach(nombreZona => { %>
+                    <section class="zona">
+                        <h3><%= nombreZona %></h3>
+                        <div class="contenedor-plano">
+                            <div class="plano">
+                                <% sala.tables
+                                .filter(mesa =>
+                                    mesa.zone === nombreZona &&
+                                    mesa.pos_x !== null &&
+                                    mesa.pos_y !== null
+                                )
+                                .forEach(mesa => {
+                                    //COMPROBAR SI LA MESA TIENE UN BLOQUEO EN LA FECHA Y HORA CONSULTADAS
+                                    const bloqueoAplicable = fecha && hora && bloqueos.some(bloqueo =>
+                                        bloqueo.date === fecha &&
+                                        hora >= bloqueo.from &&
+                                        hora < bloqueo.to &&
+                                        (bloqueo.table === null || bloqueo.table === mesa.code)
+                                    );
+                                    //EN ESTE MAPA SOLO IMPORTA SI LA MESA TIENE UN BLOQUEO EN EL HORARIO CONSULTADO
+                                    const claseEstado = bloqueoAplicable
+                                        ? 'bloqueada'
+                                        : 'libre';
+                                %>
+                                    <button type="button" class="mesa <%= mesa.shape %> <%= claseEstado %>" data-mesa-id="<%= mesa.id %>" style="left: <%= mesa.pos_x %>px; top: <%= mesa.pos_y %>px;">
+                                        <strong><%= mesa.code %></strong>
+                                        <span> <%= mesa.min_capacity %>-<%= mesa.max_capacity %> personas </span>
+                                        <% if (bloqueoAplicable) { %>
+                                            <span>Bloqueada en consulta</span>
+                                        <% } else { %>
+                                            <span>Disponible para bloquear</span>
+                                        <% } %>
+                                    </button>
+                                <% }); %>
+                            </div>
+                        </div>
+                    </section>
+                <% }); %>
+                <!-- MESAS AUXILIARES -->
+                <section class="zona">
+                    <h3>Mesas auxiliares</h3>
+                    <div class="mesas-extra">
+                        <% sala.tables
+                            .filter(mesa => mesa.join_only)
+                            .forEach(mesa => {
+                                const bloqueoAplicable = fecha && hora && bloqueos.some(bloqueo =>
+                                    bloqueo.date === fecha &&
+                                    hora >= bloqueo.from &&
+                                    hora < bloqueo.to &&
+                                    (bloqueo.table === null || bloqueo.table === mesa.code)
+                                );
+                        %>
+                            <button type="button" class="mesa-extra <%= bloqueoAplicable ? 'bloqueada' : '' %>" data-mesa-id="<%= mesa.id %>">
+                                <strong><%= mesa.code %></strong>
+                                <p> Capacidad: <%= mesa.min_capacity %>-<%= mesa.max_capacity %> </p>
+                                <% if (bloqueoAplicable) { %>
+                                    <p>Bloqueada en consulta</p>
+                                <% } else { %>
+                                    <p>Disponible para bloquear</p>
+                                <% } %>
+                            </button>
+                        <% }); %>
+                    </div>
+                </section>
+            </div>
+            <!-- IDENTIFICADORES DE MESAS SELECCIONADAS -->
+            <div id="camposMesas"></div>
+            <div class="ficha-mesa">
+                <h3>Mesas seleccionadas</h3>
+                <p id="textoMesas"> Todavía no has seleccionado ninguna mesa. </p>
+            </div>
+            <button type="submit"> Crear bloqueo </button>
+        </form>
+    </section>
+    <hr>
+
+    <!-- LISTADO DE BLOQUEOS -->
+    <section>
+        <h2>Bloqueos registrados</h2>
+        <% if (bloqueos.length === 0) { %>
+            <p>No se han encontrado bloqueos.</p>
+        <% } else { %>
+            <p>Total de bloqueos encontrados: <%= bloqueos.length %></p>
+            <% bloqueos.forEach(bloqueo => { %>
+                <hr>
+                <h3>Bloqueo nº <%= bloqueo.id %></h3>
+                <p> Mesa: <%= bloqueo.table || 'Todas las mesas' %> </p>
+                <p>Fecha: <%= bloqueo.date %></p>
+                <p>Desde: <%= bloqueo.from %></p>
+                <p>Hasta: <%= bloqueo.to %></p>
+                <p>Vigente hasta: <%= bloqueo.until %></p>
+                <p>Motivo: <%= bloqueo.reason %></p>
+                <p> Estado: <%= bloqueo.active ? 'Activo' : 'Inactivo' %> </p>
+                <form action="/trabajador/bloqueos/<%= bloqueo.id %>/eliminar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar este bloqueo?');">
+                    <button type="submit">Eliminar bloqueo</button>
+                </form>
+            <% }); %>
+        <% } %>
+    </section>
+    <hr>
+    <a href="/trabajador">Volver al inicio</a>
+    <script>
+        //RECUPERAR LOS ELEMENTOS DEL FORMULARIO
+        const formulario = document.getElementById('formCrearBloqueo');
+        const bloquearTodas = document.getElementById('bloquearTodas');
+        const seleccionMesas = document.getElementById('seleccionMesas');
+        const camposMesas = document.getElementById('camposMesas');
+        const textoMesas = document.getElementById('textoMesas');
+        //GUARDAR LOS IDENTIFICADORES DE LAS MESAS SELECCIONADAS
+        const mesasSeleccionadas = new Set();
+        //ACTUALIZAR LOS CAMPOS OCULTOS DEL FORMULARIO
+        function actualizarSeleccion() {
+            camposMesas.replaceChildren();
+            const codigos = [];
+            mesasSeleccionadas.forEach(id => {
+                const campo = document.createElement('input');
+                campo.type = 'hidden';
+                campo.name = 'table_ids';
+                campo.value = id;
+                camposMesas.appendChild(campo);
+                const mesa = document.querySelector(
+                    `[data-mesa-id="${id}"]`
+                );
+                if (mesa) {
+                    const codigo = mesa.querySelector('strong');
+                    codigos.push(codigo ? codigo.textContent : id);
+                }
+            });
+            textoMesas.textContent = codigos.length > 0
+                ? codigos.join(', ')
+                : 'Todavía no has seleccionado ninguna mesa.';
+        }
+        //PERMITIR SELECCIONAR Y DESELECCIONAR MESAS
+        document.querySelectorAll('[data-mesa-id]').forEach(elemento => {
+            elemento.addEventListener('click', () => {
+                if (bloquearTodas.checked) {
+                    return;
+                }
+                const id = elemento.dataset.mesaId;
+                if (mesasSeleccionadas.has(id)) {
+                    mesasSeleccionadas.delete(id);
+                    elemento.classList.remove('seleccionada');
+                } else {
+                    mesasSeleccionadas.add(id);
+                    elemento.classList.add('seleccionada');
+                }
+                actualizarSeleccion();
+            });
+        });
+        //BLOQUEAR TODO EL RESTAURANTE
+        bloquearTodas.addEventListener('change', () => {
+            seleccionMesas.style.display = bloquearTodas.checked
+                ? 'none'
+                : 'block';
+            if (bloquearTodas.checked) {
+                mesasSeleccionadas.clear();
+                document.querySelectorAll('[data-mesa-id]').forEach(elemento => {
+                    elemento.classList.remove('seleccionada');
+                });
+                actualizarSeleccion();
+            }
+        });
+        //COMPROBAR LA SELECCION ANTES DE ENVIAR
+        formulario.addEventListener('submit', event => {
+            if (!bloquearTodas.checked && mesasSeleccionadas.size === 0) {
+                event.preventDefault();
+                alert('Selecciona al menos una mesa o marca la opción de bloquear todas las mesas.');
+            }
+            const desde = document.getElementById('from').value;
+            const hasta = document.getElementById('to').value;
+            if (desde >= hasta) {
+                event.preventDefault();
+                alert('La hora de inicio debe ser anterior a la hora de finalización.');
+            }
+        });
+    </script>
+</body>
+</html>

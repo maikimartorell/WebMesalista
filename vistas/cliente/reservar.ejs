@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservar mesa - MesaLista</title>
+</head>
+
+<body>
+
+    <h1>Reservar una mesa</h1>
+
+    <%#ES ESTE FORMULARIO ENVIAREMOS A TRAVES DE URL LAS VARIABLES fecha Y comensales%>
+    <form action="/reservar" method="POST">
+
+        <label for="fecha">Fecha:</label>
+        <input type="date" id="fecha" name="fecha" value="<%= fecha || '' %>" required>
+
+
+        <br><br>
+
+        <%#POR DEFECTO SE ENVIAN DOS COMENSALES%>
+        <label for="comensales">Número de comensales:</label>
+        <input type="number" id="comensales" name="comensales" min="1" value="<%= comensales || 2 %>" required>
+
+        <br><br>
+
+        <button type="submit">Consultar disponibilidad</button>
+    </form>
+
+
+    <% if (typeof horarios !== 'undefined') { %>
+        <h2>Horarios disponibles</h2>
+        <% if (horarios.length > 0) { %>
+            <% horarios.forEach(hora => { %>
+                <form action="/confirmarReserva" method="POST">
+                    <input type="hidden" name="fecha" value="<%= fecha %>">
+                    <input type="hidden" name="comensales" value="<%= comensales %>">
+                    <input type="hidden" name="hora" value="<%= hora %>">
+                    <h3>Horario: <%= hora %></h3>
+                    <h4>Opciones adicionales</h4>
+                    <p>
+                        Si necesitas alguna opción especial de menú o quieres
+                        añadir una petición, puedes indicarlo a continuación.
+                    </p>
+                    <% configuracion.menu_options.forEach(opcion => { %>
+                        <label>
+                            <input type="checkbox" name="menu_options" value="<%= opcion.id %>" class="opcion-menu">
+                            <%= opcion.name %>
+                        </label>
+                        <br>
+                    <% }); %>
+                    <br>
+                    <label for="nota">Nota o petición especial:</label>
+                    <textarea id="nota" name="note" maxlength="200" rows="3" class="nota-reserva"></textarea>
+                    <br><br>
+                    <label>
+                        <input type="checkbox" name="consent" value="true" class="consentimiento">
+                        Acepto compartir mis preferencias alimentarias con el restaurante.
+                    </label>
+                    <br><br>
+                    <button type="submit">Confirmar reserva</button>
+                </form>
+                <hr>
+            <% }); %>
+        <% } else { %>
+            <p>No hay horarios disponibles para esta fecha.</p>
+        <% } %>
+    <% } %>
+    <%#//////////////////////////////////////////////////////////////////////%>
+    <%#//PARA MOSTRAR EL QR Y EL RESTO DE DATOS UNA VEZ REALIZADA UNA RESERVA%>
+    <%#//////////////////////////////////////////////////////////////////////%>
+    <% if (typeof reserva !== 'undefined') { %>
+        <h2>¡Reserva realizada correctamente!</h2>
+        <p>Fecha: <%= reserva.date %></p>
+        <p>Hora: <%= reserva.time %></p>
+        <p>Comensales: <%= reserva.party %></p>
+        <p>Estado: <%= reserva.status %></p>
+
+        <% if (qrImagen) { %>
+            <h3>Tu código QR</h3>
+            <img src="<%= qrImagen %>" alt="Código QR de la reserva">
+        <% } else { %>
+            <p>El QR todavía no está disponible para esta reserva.</p>
+        <% } %>
+    <% } %>
+    <br>
+    <a href="/">Volver al inicio</a>
+
+    <%#CON ESTE SCRIPT OBLIGAMOS A QUE SI EL CLIENTE SELECCIONA UNA TIPO DE MENU Y/O MANDA UNA NOTA SOBRE LA RESERVA, ESTE OBLIGADO A ACPETAR LA CASILLA DE LOS CONSENTIMIENTOS%>
+    <script>
+        document.querySelectorAll('form[action="/confirmarReserva"]').forEach(form => {
+            form.addEventListener('submit', function(event) {
+                const consentimiento = form.querySelector('.consentimiento');
+                const opciones = form.querySelectorAll('.opcion-menu:checked');
+                const nota = form.querySelector('.nota-reserva');
+                const hayPreferencias =
+                    opciones.length > 0 ||
+                    nota.value.trim() !== '';
+                if (hayPreferencias && !consentimiento.checked) {
+                    event.preventDefault();
+                    alert(
+                        'Debes aceptar el consentimiento para indicar opciones de menú o escribir una nota.'
+                    );
+                    consentimiento.focus();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

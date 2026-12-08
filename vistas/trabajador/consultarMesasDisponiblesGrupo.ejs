@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleccionar mesas - MesaLista</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f5f5f5;
+        }
+
+        h1, h2, h3 {
+            color: #333;
+        }
+
+        .leyenda {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .elemento-leyenda {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-leyenda {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+        }
+
+        .libre {
+            background-color: #a5d6a7;
+            border-color: #388e3c;
+        }
+
+        .ocupada {
+            background-color: #ef9a9a;
+            border-color: #d32f2f;
+        }
+
+        .bloqueada {
+            background-color: #ffe082;
+            border-color: #f9a825;
+        }
+
+        .fuera-servicio {
+            background-color: #bdbdbd;
+            border-color: #616161;
+        }
+
+        .zona {
+            background-color: white;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .contenedor-plano {
+            overflow: auto;
+            padding: 10px;
+        }
+
+        .plano {
+            position: relative;
+            width: 1000px;
+            height: 620px;
+            background-color: #fafafa;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+        }
+
+        .mesa {
+            position: absolute;
+            width: 100px;
+            height: 80px;
+            border: 3px solid;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            font-size: 13px;
+            text-align: center;
+            cursor: pointer;
+            color: #222;
+        }
+
+        .mesa.round {
+            border-radius: 50%;
+        }
+
+        .mesa.rect {
+            border-radius: 10px;
+        }
+
+        .mesa strong {
+            font-size: 16px;
+        }
+
+        .mesa:hover {
+            filter: brightness(0.9);
+            transform: scale(1.05);
+        }
+
+        .mesa.seleccionada {
+            outline: 4px solid #1976d2;
+            outline-offset: 3px;
+        }
+
+        .mesa:focus-visible {
+            outline: 4px solid #1976d2;
+            outline-offset: 3px;
+        }
+
+        .mesas-extra {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .mesa-extra {
+            padding: 15px;
+            background-color: #e0e0e0;
+            border: 2px solid #757575;
+            border-radius: 8px;
+            min-width: 130px;
+            cursor: pointer;
+        }
+
+        .mesa-extra.seleccionada {
+            outline: 4px solid #1976d2;
+        }
+
+        .mesa-extra:hover {
+            background-color: #d0d0d0;
+        }
+
+        .estado-texto {
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .ficha-mesa {
+            background-color: white;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .ficha-mesa p {
+            margin: 10px 0;
+        }
+
+        .ficha-mesa h3 {
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 8px;
+            margin-top: 25px;
+        }
+
+        .sin-datos {
+            color: #666;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Seleccionar mesas para la solicitud #<%= solicitudId %></h1>
+        <p>Selecciona las mesas que quieres unir para esta reserva.</p>
+        <p>Las mesas disponibles se pueden seleccionar.</p>
+        <form action="/trabajador/solicitudesGrupo/<%= solicitudId %>/aceptar"
+              method="POST"
+              id="formAceptarSolicitud">
+            <% const zonas = ['Sala', 'Terraza']; %>
+            <% zonas.forEach(nombreZona => { %>
+                <h2><%= nombreZona %></h2>
+                <div class="plano">
+                    <% mesas.filter(mesa => mesa.zone === nombreZona && mesa.pos_x !== null && mesa.pos_y !== null).forEach(mesa => { %>
+                        <button type="button" class="mesa <%= mesa.shape %> <%= mesa.free ? 'libre' : 'ocupada' %>" data-mesa-id="<%= mesa.id %>" <%= mesa.free ? '' : 'disabled' %>
+                            style="left: <%= mesa.pos_x %>px; top: <%= mesa.pos_y %>px;">
+                            <strong><%= mesa.code %></strong>
+                            <span>Cap. <%= mesa.min_capacity %>-<%= mesa.max_capacity %></span>
+                            <span><%= mesa.free ? 'Libre' : 'No disponible' %></span>
+                        </button>
+                    <% }); %>
+                </div>
+            <% }); %>
+            <h2>Mesas auxiliares</h2>
+            <% mesas.filter(mesa => mesa.join_only).forEach(mesa => { %>
+                <button
+                    type="button"
+                    class="mesa-extra <%= mesa.free ? 'libre' : 'ocupada' %>"
+                    data-mesa-id="<%= mesa.id %>"
+                    <%= mesa.free ? '' : 'disabled' %>>
+                    <strong><%= mesa.code %></strong>
+                    (Capacidad máxima: <%= mesa.max_capacity %>)
+                    - <%= mesa.free ? 'Libre' : 'No disponible' %>
+                </button>
+                <br>
+            <% }); %>
+            <hr>
+            <h2>Mesas seleccionadas</h2>
+            <p id="mesasSeleccionadas">
+                Todavía no has seleccionado ninguna mesa.
+            </p>
+            <div id="identificadoresMesas"></div>
+            <h3>Respuesta para el cliente</h3>
+            <textarea name="reply" rows="3" maxlength="200"></textarea>
+            <br><br>
+            <button type="submit">Aceptar solicitud y confirmar mesas</button>
+        </form>
+    <br>
+    <a href="/trabajador/solicitudesGrupo">Volver a las solicitudes</a>
+    <script>
+        //RECUPERAR LOS ELEMENTOS DEL FORMULARIO
+        const formulario = document.getElementById('formAceptarSolicitud');
+        const contenedorSeleccionadas = document.getElementById('mesasSeleccionadas');
+        const contenedorIdentificadores = document.getElementById('identificadoresMesas');
+        //GUARDAR LOS IDENTIFICADORES DE LAS MESAS SELECCIONADAS
+        const seleccionadas = new Set();
+        //ACTUALIZAR LA SELECCION
+        function actualizarSeleccion() {
+            const ids = Array.from(seleccionadas);
+            contenedorSeleccionadas.textContent =
+                ids.length > 0
+                    ? 'Mesas seleccionadas: ' + ids.join(', ')
+                    : 'Todavía no has seleccionado ninguna mesa.';
+            //LIMPIAR LOS CAMPOS OCULTOS
+            contenedorIdentificadores.innerHTML = '';
+            //CREAR UN CAMPO OCULTO POR CADA MESA
+            ids.forEach(id => {
+                const campo = document.createElement('input');
+                campo.type = 'hidden';
+                campo.name = 'table_ids';
+                campo.value = id;
+                contenedorIdentificadores.appendChild(campo);
+            });
+        }
+        //PERMITIR SELECCIONAR Y DESELECCIONAR MESAS
+        document.querySelectorAll('[data-mesa-id]').forEach(mesa => {
+            mesa.addEventListener('click', () => {
+                const id = mesa.dataset.mesaId;
+                if (seleccionadas.has(id)) {
+                    seleccionadas.delete(id);
+                    mesa.classList.remove('seleccionada');
+                } else {
+                    seleccionadas.add(id);
+                    mesa.classList.add('seleccionada');
+                }
+                actualizarSeleccion();
+            });
+        });
+        //COMPROBAR QUE SE HA SELECCIONADO ALGUNA MESA
+        if (formulario) {
+            formulario.addEventListener('submit', evento => {
+                if (seleccionadas.size === 0) {
+                    evento.preventDefault();
+                    alert('Debes seleccionar al menos una mesa.');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

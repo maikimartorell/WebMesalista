@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultar clientes</title>
+</head>
+<body>
+    <h1>Gestión de clientes</h1>
+    <p> <a href="/admin">Volver al panel de administración</a> </p>
+    <% if (error) { %>
+        <p><strong>Error:</strong> <%= error %></p>
+    <% } %>
+    <h2>Buscar clientes</h2>
+    <form action="/admin/clientes" method="GET">
+        <label for="q">Nombre, correo electrónico o teléfono:</label>
+        <input type="text" id="q" name="q" value="<%= busqueda %>" placeholder="Introduce un término de búsqueda">
+        <button type="submit">Buscar</button>
+
+        <a href="/admin/clientes">Limpiar búsqueda</a>
+    </form>
+    <h2>Listado de clientes</h2>
+    <% if (clientes && clientes.length > 0) { %>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Correo electrónico</th>
+                    <th>Teléfono</th>
+                    <th>Fecha de registro</th>
+                    <th>Reservas</th>
+                    <th>Reservas futuras</th>
+                    <th>Completadas</th>
+                    <th>Ausencias</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% clientes.forEach(cliente => { %>
+                    <tr>
+                        <td><%= cliente.id %></td>
+                        <td><%= cliente.name %></td>
+                        <td><%= cliente.email %></td>
+                        <td><%= cliente.phone || 'No indicado' %></td>
+                        <td><%= cliente.created_at || 'No disponible' %></td>
+                        <td><%= cliente.reservations %></td>
+                        <td><%= cliente.upcoming %></td>
+                        <td><%= cliente.completed %></td>
+                        <td><%= cliente.no_show %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } else if (!error) { %>
+        <p>No se han encontrado clientes.</p>
+    <% } %>
+</body>
+</html>

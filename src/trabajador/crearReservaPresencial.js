@@ -1,0 +1,32 @@
+//FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CREAR UNA RESERVA PRESENCIAL/TELEFONICA
+async function crearReservaPresencial(token, datos) {
+    //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+    const API_URL = process.env.API_URL;
+    //ENVIAR PETICIÓN POST PARA CREAR LA RESERVA PRESENCIAL
+    const respuesta = await fetch(
+        `${API_URL}/api/v1/panel/reservations`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(datos)
+        }
+    );
+    //LEER LA RESPUESTA DE LA API
+    const resultado = await respuesta.json();
+    //COMPROBAR SI SE HA PRODUCIDO ALGUN ERROR
+    if (!respuesta.ok) {
+        const error = new Error(
+            resultado.error?.message || 'Error al crear la reserva presencial'
+        );
+        error.status = respuesta.status;
+        error.code = resultado.error?.code;
+        throw error;
+    }
+    //DEVOLVER LA RESERVA Y EL TICKET
+    return resultado;
+}
+
+module.exports = crearReservaPresencial;

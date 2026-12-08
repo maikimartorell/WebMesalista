@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitud rechazada - MesaLista</title>
+</head>
+
+<body>
+    <h1>¡Solicitud de grupo rechazada correctamente!</h1>
+    <p>La API ha confirmado el rechazo de la solicitud.</p>
+    <h2>Solicitudes actualizadas</h2>
+    <% if (solicitudes && solicitudes.length > 0) { %>
+        <% solicitudes.forEach(solicitud => { %>
+            <hr>
+            <p><strong>Solicitud:</strong> #<%= solicitud.id %></p>
+            <p><strong>Nombre:</strong> <%= solicitud.name %></p>
+            <p><strong>Estado:</strong> <%= solicitud.status %></p>
+            <p><strong>Respuesta:</strong> <%= solicitud.reply || 'Sin respuesta' %></p>
+        <% }); %>
+    <% } else { %>
+        <p>No hay solicitudes adicionales que mostrar.</p>
+    <% } %>
+    <br>
+    <a href="/trabajador/solicitudesGrupo"> Volver a las solicitudes de grupo </a>
+    <br><br>
+    <a href="/trabajador"> Volver al inicio </a>
+</body>
+</html>

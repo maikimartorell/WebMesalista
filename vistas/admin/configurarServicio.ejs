@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración del servicio</title>
+</head>
+
+<body>
+    <h1>Configuración general del servicio</h1>
+    <p> Desde aquí puedes consultar y administrar los parámetros generales del restaurante. </p>
+    <% if (mensaje) { %>
+        <p><%= mensaje %></p>
+    <% } %>
+    <% if (error) { %>
+        <p><%= error %></p>
+    <% } %>
+    <hr>
+    <h2>Parámetros del servicio</h2>
+    <%
+        const descripciones = {
+            min_party: 'Número mínimo de personas por reserva.',
+            max_party: 'Número máximo de personas por reserva individual.',
+            max_advance_days: 'Número máximo de días de antelación para reservar.',
+            duration_min: 'Duración de cada reserva en minutos.',
+            max_group_party: 'Número máximo de personas en una reserva de grupo.',
+            deposit_per_person: 'Importe de la señal por persona, en euros.',
+            deposit_hold_min: 'Tiempo durante el que se mantiene la señal pendiente de pago, en minutos.',
+            arrival_after_min: 'Margen de tiempo permitido para llegar después de la hora de la reserva, en minutos.',
+            arrival_before_min: 'Margen de tiempo permitido para llegar antes de la hora de la reserva, en minutos.',
+            change_deadline_h: 'Número de horas antes de la reserva hasta las que se permite modificarla.',
+            max_future_per_client: 'Número máximo de reservas futuras que puede tener un mismo cliente.',
+            min_advance_min: 'Antelación mínima necesaria para realizar una reserva, en minutos.',
+            slot_step_min: 'Intervalo entre las horas de inicio disponibles para reservar, en minutos.'
+        };
+    %>
+    <% if (configuracion && Object.keys(configuracion).length > 0) { %>
+        <form action="/admin/configuracion/modificar" method="POST" id="formConfiguracion">
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Parámetro</th>
+                        <th>Descripción</th>
+                        <th>Valor actual</th>
+                        <th>Valor mínimo</th>
+                        <th>Valor máximo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% Object.entries(configuracion).forEach(([nombre, valor]) => { %>
+                        <tr>
+                            <td><%= nombre %></td>
+                            <td> <%= descripciones[nombre] || 'Parámetro de configuración del servicio.' %> </td>
+                            <td>
+                                <input type="number" class="valorConfiguracion" data-parametro="<%= nombre %>" value="<%= valor %>" min="<%= rangos[nombre] ? rangos[nombre][0] : '' %>" max="<%= rangos[nombre] ? rangos[nombre][1] : '' %>" step="any" required>
+                            </td>
+                            <td> <%= rangos[nombre] ? rangos[nombre][0] : '-' %> </td>
+                            <td> <%= rangos[nombre] ? rangos[nombre][1] : '-' %> </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            <input type="hidden" name="configuracion" id="configuracion">
+            <p> <button type="submit">Guardar configuración</button> </p>
+        </form>
+    <% } else { %>
+        <p>No hay parámetros configurados.</p>
+    <% } %>
+    <hr>
+    <h2>Opciones de menú</h2>
+
+    <h3>Añadir opción de menú</h3>
+    <form action="/admin/configuracion/menu-opciones" method="POST">
+        <label for="nombre">Nombre de la opción:</label>
+        <input type="text" id="nombre" name="nombre" minlength="2" maxlength="40" required>
+        <button type="submit">Añadir opción</button>
+    </form>
+    <hr>
+    <h3>Opciones existentes</h3>
+    <% if (opcionesMenu && opcionesMenu.length > 0) { %>
+        <% opcionesMenu.forEach(opcion => { %>
+            <form action="/admin/configuracion/menu-opciones/<%= opcion.id %>/modificar" method="POST">
+                <fieldset>
+                    <legend><%= opcion.name %></legend>
+                    <p>
+                        <label for="nombre-<%= opcion.id %>"> Nombre: </label>
+                        <input type="text" id="nombre-<%= opcion.id %>" name="nombre" value="<%= opcion.name %>" minlength="2" maxlength="40" required>
+                    </p>
+                    <p>
+                        <label for="activa-<%= opcion.id %>"> Estado: </label>
+                        <select id="activa-<%= opcion.id %>" name="activa">
+                            <option value="true" <%= opcion.active ? 'selected' : '' %>>
+                                Activa
+                            </option>
+                            <option value="false" <%= !opcion.active ? 'selected' : '' %>>
+                                Inactiva
+                            </option>
+                        </select>
+                    </p>
+                    <button type="submit">Guardar cambios</button>
+                </fieldset>
+            </form>
+            <br>
+        <% }) %>
+    <% } else { %>
+        <p>No hay opciones de menú configuradas.</p>
+    <% } %>
+    <hr>
+    <h2>PIN de cierre del local</h2>
+    <% if (pinConfigurado) { %>
+        <p>Ya hay un PIN de cierre configurado.</p>
+        <p>Si introduces uno nuevo, sustituirá al anterior.</p>
+    <% } else { %>
+        <p>Todavía no se ha configurado ningún PIN de cierre.</p>
+    <% } %>
+    <form action="/admin/configuracion/pin-cierre" method="POST">
+        <p>
+            <label for="pin">Nuevo PIN de cierre:</label>
+            <input type="password" id="pin" name="pin" minlength="4" maxlength="8" pattern="[0-9]{4,8}" inputmode="numeric" autocomplete="new-password" required>
+        </p>
+        <button type="submit">
+            <%= pinConfigurado ? 'Cambiar PIN' : 'Configurar PIN' %>
+        </button>
+    </form>
+    <hr>
+    <a href="/admin">Volver al panel de administración</a>
+    <script>
+        const formulario = document.getElementById('formConfiguracion');
+        if (formulario) {
+            formulario.addEventListener('submit', function (evento) {
+                const valores = {};
+                document.querySelectorAll('.valorConfiguracion').forEach(input => {
+                    valores[input.dataset.parametro] = Number(input.value);
+                });
+                document.getElementById('configuracion').value = JSON.stringify(valores);
+            });
+        }
+    </script>
+</body>
+</html>

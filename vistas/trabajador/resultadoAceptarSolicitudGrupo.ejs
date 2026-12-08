@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitud aceptada - MesaLista</title>
+</head>
+
+<body>
+    <h1>¡Solicitud de grupo aceptada correctamente!</h1>
+    <p>La API ha confirmado la aceptación de la solicitud y la creación de la reserva.</p>
+    <h2>Información de la reserva</h2>
+    <p><strong>Identificador:</strong> <%= reserva.id %></p>
+    <p><strong>Nombre:</strong> <%= reserva.name || 'No disponible' %></p>
+    <p><strong>Teléfono:</strong> <%= reserva.phone || 'No disponible' %></p>
+    <p><strong>Fecha:</strong> <%= reserva.date %></p>
+    <p><strong>Hora:</strong> <%= reserva.time %></p>
+    <p><strong>Comensales:</strong> <%= reserva.party %></p>
+    <p><strong>Estado:</strong> <%= reserva.status %></p>
+    <p><strong>Mesas:</strong> <%= reserva.tables ? reserva.tables.join(', ') : 'No disponible' %></p>
+    <h2>Solicitudes actualizadas</h2>
+    <% if (solicitudes && solicitudes.length > 0) { %>
+        <% solicitudes.forEach(solicitud => { %>
+            <hr>
+            <p><strong>Solicitud:</strong> #<%= solicitud.id %></p>
+            <p><strong>Estado:</strong> <%= solicitud.status %></p>
+            <p><strong>Respuesta:</strong> <%= solicitud.reply || 'Sin respuesta' %></p>
+        <% }); %>
+    <% } else { %>
+        <p>No hay solicitudes adicionales que mostrar.</p>
+    <% } %>
+    <br>
+    <a href="/trabajador/solicitudesGrupo">Volver a las solicitudes de grupo</a>
+    <br><br>
+    <a href="/trabajador/reservas">Consultar agenda de reservas</a>
+    <br><br>
+    <a href="/trabajador">Volver al inicio</a>
+</body>
+</html>

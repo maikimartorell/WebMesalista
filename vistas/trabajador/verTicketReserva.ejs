@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket de reserva - MesaLista</title>
+</head>
+
+<body>
+    <h1>Ticket de la reserva nº <%= idReserva %></h1>
+    <h2>Información del ticket</h2>
+    <p><strong>Código:</strong> <%= ticket.code %></p>
+    <p><strong>Fecha:</strong> <%= ticket.date %></p>
+    <p><strong>Hora:</strong> <%= ticket.time %></p>
+    <p><strong>Comensales:</strong> <%= ticket.party %></p>
+    <h2>Código QR</h2>
+    <img src="<%= qrImagen %>" alt="Código QR de la reserva" width="250" height="250">
+    <br><br>
+    <a href="/trabajador/reservas">Volver a la agenda</a>
+    <br><br>
+    <a href="/trabajador">Volver al inicio</a>
+</body>
+</html>

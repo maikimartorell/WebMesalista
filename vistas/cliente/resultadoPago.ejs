@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resultado del pago - MesaLista</title>
+</head>
+
+<body>
+    <h1>Resultado del pago</h1>
+    <% if (pago === 'ok') { %>
+        <h2>¡Pago realizado correctamente!</h2>
+        <p>La señal de tu reserva se ha pagado correctamente.</p>
+    <% } else if (pago === 'error') { %>
+        <h2>No se ha podido completar el pago</h2>
+        <p>Ha ocurrido un error al procesar el pago.</p>
+    <% } else if (pago === 'caducado') { %>
+        <h2>El plazo de pago ha caducado</h2>
+        <p>Ya no es posible completar el pago de esta reserva.</p>
+    <% } else if (pago === 'cancelado') { %>
+        <h2>Pago cancelado</h2>
+        <p>Has cancelado el proceso de pago en PayPal.</p>
+    <% } else { %>
+        <h2>Resultado desconocido</h2>
+        <p>No hemos podido identificar el resultado del pago.</p>
+    <% } %>
+    <a href="/misReservas">Consultar mis reservas</a>
+    <br>
+    <a href="/misSolicitudesGrupo">Consultar mis solicitudes de grupo</a>
+    <br>
+    <a href="/">Volver al inicio</a>
+</body>
+</html>

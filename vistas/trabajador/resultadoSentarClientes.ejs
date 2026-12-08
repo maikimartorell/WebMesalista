@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Clientes sentados</title>
+</head>
+
+<body>
+    <h1>Clientes registrados correctamente</h1>
+    <h2>Datos de la estancia</h2>
+    <p><strong>Identificador:</strong> <%= reserva.id %></p>
+    <p><strong>Nombre:</strong> <%= reserva.name || 'Sin registrar' %></p>
+    <p><strong>Fecha:</strong> <%= reserva.date %></p>
+    <p><strong>Hora:</strong> <%= reserva.time %></p>
+    <p><strong>Comensales:</strong> <%= reserva.party %></p>
+    <p><strong>Mesa:</strong> <%= reserva.table || 'Consultar plano' %></p>
+    <p><strong>Estado:</strong> <%= reserva.status %></p>
+    <p>Los clientes ya están registrados como estancia en curso.</p>
+    <a href="/trabajador/reservas">Consultar agenda</a>
+    <br>
+    <a href="/trabajador/consultarSala">Consultar plano de mesas</a>
+    <br>
+    <a href="/trabajador">Volver al inicio</a>
+</body>
+</html>

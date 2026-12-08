@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MesaLista - Administrador</title>
+</head>
+
+<body>
+    <h1>Bienvenido al área de administradores de MesaLista</h1>
+    <p>¿Qué quieres gestionar?</p>
+    <h2>Operativa del restaurante</h2>
+
+    <a href="/trabajador/reservas">
+        <button type="button">Consultar reservas</button>
+    </a>
+
+    <a href="/trabajador/crearReservaPresencial">
+        <button type="button">Crear reserva presencial</button>
+    </a>
+
+    <a href="/trabajador/registrarLlegadaQR">
+        <button type="button">Registrar llegada QR</button>
+    </a>
+
+    <a href="/trabajador/miPerfil">
+        <button type="button">Mi perfil</button>
+    </a>
+
+    <a href="/trabajador/consultarSala">
+        <button type="button">Consultar sala</button>
+    </a>
+
+    <a href="/trabajador/solicitudesGrupo">
+        <button type="button">Solicitudes de grupo</button>
+    </a>
+
+    <a href="/trabajador/sentarClientes">
+        <button type="button">Clientes sin reserva</button>
+    </a>
+
+    <a href="/trabajador/bloqueos">
+        <button type="button">Mesas bloqueadas</button>
+    </a>
+
+    <a href="/trabajador/cerrarLocal">
+        <button type="button">Cerrar local</button>
+    </a>
+    <hr>
+    <h2>Administración del restaurante</h2>
+    <a href="/admin/mesas">
+        <button type="button">Configurar mesas</button>
+    </a>
+    
+    <a href="/admin/horarios">
+        <button type="button">Configurar horarios</button>
+    </a>
+
+    <a href="/admin/configuracion">
+        <button type="button">Configuracion general</button>
+    </a>
+
+    <a href="/admin/estadisticas">
+        <button type="button">Estadisticas</button>
+    </a>
+
+    <a href="/admin/clientes">
+        <button type="button">Consultar clientes</button>
+    </a>
+
+    <a href="/admin/personal">
+        <button type="button">Gestion del personal</button>
+    </a>
+
+    <hr>
+    <form action="/trabajador/cerrarSesion" method="POST">
+        <button type="submit">Cerrar sesión</button>
+    </form>
+
+</body>
+</html>

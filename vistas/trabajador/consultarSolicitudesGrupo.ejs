@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitudes de grupo - MesaLista</title>
+</head>
+
+<body>
+    <h1>Solicitudes de reservas de grupo</h1>
+    <% if (solicitudes.length === 0) { %>
+        <p>No hay solicitudes de reservas de grupo.</p>
+    <% } else { %>
+        <p>Se han encontrado <strong><%= solicitudes.length %></strong> solicitudes.</p>
+        <% solicitudes.forEach(solicitud => { %>
+            <hr>
+            <h2>Solicitud #<%= solicitud.id %></h2>
+            <h3>Datos del cliente</h3>
+            <p><strong>Nombre:</strong> <%= solicitud.name || 'No disponible' %></p>
+            <p><strong>Teléfono:</strong> <%= solicitud.phone || 'No disponible' %></p>
+            <p><strong>Correo:</strong> <%= solicitud.email || 'No disponible' %></p>
+            <h3>Datos de la solicitud</h3>
+            <p>
+                <strong>Estado:</strong>
+
+                <% if (solicitud.status === 'pending') { %>
+                    Pendiente
+                <% } else if (solicitud.status === 'accepted') { %>
+                    Aceptada
+                <% } else if (solicitud.status === 'rejected') { %>
+                    Rechazada
+                <% } else if (solicitud.status === 'cancelled') { %>
+                    Cancelada
+                <% } else { %>
+                    <%= solicitud.status || 'No disponible' %>
+                <% } %>
+            </p>
+            <p><strong>Fecha:</strong> <%= solicitud.date || 'No disponible' %></p>
+            <p><strong>Hora:</strong> <%= solicitud.time || 'No disponible' %></p>
+            <p><strong>Comensales:</strong> <%= solicitud.party ?? 'No disponible' %></p>
+            <p><strong>Nota:</strong> <%= solicitud.note || 'Sin nota' %></p>
+            <p><strong>Fecha de creación:</strong> <%= solicitud.created_at || 'No disponible' %></p>
+            <p><strong>Respuesta del restaurante:</strong> <%= solicitud.reply || 'Sin respuesta' %></p>
+            <% if (solicitud.status === 'pending') { %>
+                <h3>Gestionar solicitud</h3>
+                <p>
+                    <a href="/trabajador/solicitudesGrupo/<%= solicitud.id %>/mesas">
+                        Consultar mesas disponibles y aceptar
+                    </a>
+                </p>
+                <form action="/trabajador/solicitudesGrupo/<%= solicitud.id %>/rechazar" method="POST">
+                    <label for="reply-<%= solicitud.id %>"> Motivo del rechazo: </label>
+                    <br>
+                    <textarea id="reply-<%= solicitud.id %>" name="reply" maxlength="200" required></textarea>
+                    <br>
+                    <button type="submit">Rechazar solicitud</button>
+                </form>
+            <% } %>
+        <% }); %>
+    <% } %>
+    <br>
+    <a href="/trabajador">Volver al inicio</a>
+</body>
+</html>

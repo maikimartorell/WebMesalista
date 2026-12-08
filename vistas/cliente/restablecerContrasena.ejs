@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restablecer contraseña - MesaLista</title>
+</head>
+
+<body>
+    <h1>Restablecer contraseña</h1>
+    <% if (typeof mensaje !== 'undefined') { %>
+        <p><%= mensaje %></p>
+        <a href="/iniciarSesion">Iniciar sesión</a>
+    <% } else { %>
+        <p>Introduce tu nueva contraseña para recuperar el acceso a tu cuenta.</p>
+        <form action="/restablecer" method="POST">
+            <!-- CONSERVAR EL TOKEN DE RECUPERACIÓN -->
+            <input type="hidden" name="token" value="<%= token %>">
+            <!-- NUEVA CONTRASEÑA -->
+            <label for="password">Nueva contraseña:</label>
+            <input type="password" id="password" name="password" minlength="10" required>
+            <button type="submit">Guardar nueva contraseña</button>
+        </form>
+    <% } %>
+    <a href="/iniciarSesion">Volver a iniciar sesión</a>
+
+</body>
+</html>

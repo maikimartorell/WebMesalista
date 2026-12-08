@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis solicitudes de grupo - MesaLista</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+</head>
+
+<body>
+
+    <h1>Mis solicitudes de grupo</h1>
+    <a href="/">Volver al inicio</a>
+    <%
+        // SOLICITUDES QUE DEBEN APARECER EN EL APARTADO PRINCIPAL
+        const solicitudesActivas = solicitudes.filter(solicitud => {
+            // SOLICITUDES QUE TODAVIA ESTAN PENDIENTES
+            if (solicitud.status === 'pending') {
+                return true;
+            }
+            // BUSCAR LA RESERVA ASOCIADA A LA SOLICITUD
+            const reserva = reservas.find(
+                reserva => String(reserva.id) === String(solicitud.reservation_id)
+            );
+            // SOLICITUDES ACEPTADAS CUYA RESERVA ESTA PENDIENTE DE PAGO
+            return solicitud.status === 'accepted'
+                && reserva
+                && reserva.status === 'pending_payment';
+        });
+        // SOLICITUDES ANTERIORES QUE NO TIENEN UNA RESERVA ASOCIADA
+        const solicitudesAnteriores = solicitudes.filter(solicitud => {
+            return ['expired', 'rejected', 'cancelled'].includes(solicitud.status)
+                && !solicitud.reservation_id;
+        });
+    %>
+
+    <!-- SOLICITUDES DE GRUPO -->
+    <!-- EN ESTA PAGINA MOSTRAMOS LAS SOLICITUDES DE GRUPO CADUCADAS, CANCELADAS, PENDIENTES Y ACEPTADAS PERO SIN HABER EFECTUADO EL PAGO -->
+    <!-- UNA VEZ EFECTUADO EL PAGO, ESTA SOLICITUD PASA AL APARTADO MIS RESERVAS -->
+    <h2>Solicitudes de grupo</h2>
+    <% if (solicitudesActivas.length === 0) { %>
+        <p>No tienes solicitudes de grupo pendientes.</p>
+    <% } else { %>
+        <% solicitudesActivas.forEach(solicitud => { %>
+            <section>
+                <h3>Solicitud de grupo</h3>
+                <p>Fecha: <%= solicitud.date %></p>
+                <p>Hora: <%= solicitud.time %></p>
+                <p>Comensales: <%= solicitud.party %></p>
+                <% if (solicitud.note) { %>
+                    <p>Observaciones: <%= solicitud.note %></p>
+                <% } %>
+
+                <% if (solicitud.status === 'pending') { %>
+                    <p>Estado: Pendiente de respuesta del restaurante.</p>
+                    <form action="/retirarSolicitudGrupo/<%= solicitud.id %>" method="POST">
+                        <button type="submit">
+                            Retirar solicitud
+                        </button>
+                    </form>
+                <% } else if (solicitud.status === 'accepted') { %>
+                    <p>Estado: Solicitud aceptada.</p>
+                    <p>Tu reserva está pendiente de pago de la señal.</p>
+                    <form action="/pagarReserva/<%= solicitud.reservation_id %>" method="POST">
+                        <button type="submit">
+                            Pagar señal con PayPal
+                        </button>
+                    </form>
+                <% } %>
+            </section>
+            <hr>
+        <% }); %>
+    <% } %>
+
+    <!-- SOLICITUDES ANTERIORES -->
+    <h2>Solicitudes anteriores</h2>
+    <% if (solicitudesAnteriores.length === 0) { %>
+        <p>No tienes solicitudes anteriores.</p>
+    <% } else { %>
+        <% solicitudesAnteriores.forEach(solicitud => { %>
+            <section>
+                <h3>Solicitud de grupo</h3>
+                <p>Fecha: <%= solicitud.date %></p>
+                <p>Hora: <%= solicitud.time %></p>
+                <p>Comensales: <%= solicitud.party %></p>
+                <% if (solicitud.status === 'expired') { %>
+                    <p>Estado: Caducada.</p>
+                <% } else if (solicitud.status === 'rejected') { %>
+                    <p>Estado: Rechazada.</p>
+                <% } else if (solicitud.status === 'cancelled') { %>
+                    <p>Estado: Cancelada.</p>
+                <% } %>
+                <% if (solicitud.reply) { %>
+                    <p>Respuesta del restaurante: <%= solicitud.reply %></p>
+                <% } %>
+            </section>
+            <hr>
+        <% }); %>
+    <% } %>
+    <a href="/">Volver al inicio</a>
+</body>
+</html>

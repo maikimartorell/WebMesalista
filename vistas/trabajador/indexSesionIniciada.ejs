@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MesaLista - Trabajador</title>
+</head>
+
+<body>
+    <h1>Bienvenido al área de trabajadores de MesaLista</h1>
+    <p>¿Qué quieres gestionar?</p>
+
+    <a href="/trabajador/reservas">
+        <button type="button">Consultar reservas</button>
+    </a>
+
+    <a href="/trabajador/crearReservaPresencial">
+        <button type="button">Crear reserva presencial</button>
+    </a>
+
+    <a href="/trabajador/registrarLlegadaQR">
+        <button type="button">Registrar llegada mediante QR</button>
+    </a>
+
+    <a href="/trabajador/miPerfil">
+        <button type="button">Mi perfil</button>
+    </a>
+
+    <a href="/trabajador/consultarSala">
+        <button type="button">Consultar sala</button>
+    </a>
+
+    <a href="/trabajador/solicitudesGrupo">
+        <button type="button">Solicitudes de grupo</button>
+    </a>
+
+    <a href="/trabajador/sentarClientes">
+        <button type="button">Clientes sin reserva</button>
+    </a>
+
+    <a href="/trabajador/bloqueos">
+        <button type="button">Mesas bloqueadas</button>
+    </a>
+
+    <a href="/trabajador/cerrarLocal">
+        <button type="button">Cerrar local</button>
+    </a>
+
+    <form action="/trabajador/cerrarSesion" method="POST">
+        <button type="submit">Cerrar sesión</button>
+    </form>
+
+</body>
+</html>

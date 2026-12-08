@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vincular reserva - MesaLista</title>
+</head>
+
+<body>
+    <h1>Vincular una reserva</h1>
+    <p>
+        Si has realizado una reserva presencialmente en el restaurante,
+        puedes vincularla a tu cuenta utilizando el código de tu ticket
+        y el teléfono que proporcionaste al realizarla.
+    </p>
+    <% if (error) { %>
+        <p style="color: red;">
+            <%= error %>
+        </p>
+    <% } %>
+    <form action="/vincularReserva" method="POST">
+        <div>
+            <label for="code">Código del ticket:</label>
+            <input type="text" id="code" name="code" minlength="10" maxlength="10" required placeholder="Introduce los 10 caracteres">
+        </div>
+        <br>
+        <div>
+            <label for="phone">Teléfono:</label>
+            <input type="tel" id="phone" name="phone" required placeholder="Introduce tu teléfono">
+        </div>
+        <br>
+        <button type="submit">
+            Vincular reserva
+        </button>
+    </form>
+    <br>
+    <a href="/misReservas">Volver a mis reservas</a>
+    <br>
+    <a href="/">Volver al inicio</a>
+</body>
+</html>

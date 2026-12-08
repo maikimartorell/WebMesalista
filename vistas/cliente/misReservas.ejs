@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis reservas - MesaLista</title>
+</head>
+<body>
+    <h1>Mis reservas</h1>
+    <% if (vinculada === '1') { %>
+
+        <p style="color: green;"> ¡La reserva se ha vinculado correctamente a tu cuenta! </p>
+
+    <% } %>
+    <% if (reservas.length > 0) { %>
+        <% reservas.forEach(reserva => { %>
+            <div>
+                <h2>Reserva</h2>
+                <p>Fecha: <%= reserva.date %></p>
+                <p>Hora: <%= reserva.time %></p>
+                <p>Comensales: <%= reserva.party %></p>
+                <p>Estado: <%= reserva.status %></p>
+                <% if (reserva.menu_options && reserva.menu_options.length > 0) { %>
+                    <p>Opciones de menú:</p>
+                    <ul>
+                        <% reserva.menu_options.forEach(idOpcion => { %>
+                            <% const opcion = configuracion.menu_options.find(op => op.id === Number(idOpcion)); %>
+                            <% if (opcion) { %>
+                                <li><%= opcion.name %></li>
+                            <% } %>
+                        <% }); %>
+                    </ul>
+                <% } %>
+
+                <% if (reserva.note) { %>
+                    <p>Nota: <%= reserva.note %></p>
+                <% } %>
+                <% if (reserva.qrImagen) { %>
+                    <h3>Código QR</h3>
+                    <img src="<%= reserva.qrImagen %>" alt="Código QR de la reserva">
+                <% } else { %>
+                    <p>El QR todavía no está disponible.</p>
+                <% } %>
+            </div>
+            <form action="/cancelarReserva" method="POST">
+                <input type="hidden" name="id" value="<%= reserva.id %>">
+                <button type="submit">Cancelar reserva</button>
+            </form>
+            <% if (reserva.modifiable) { %>
+                <form action="/modificarReserva/<%= reserva.id %>" method="GET">
+                    <button type="submit">Modificar reserva</button>
+                </form>
+            <% } %>
+            <hr>
+        <% }); %>
+    <% } else { %>
+        <p>Todavía no tienes ninguna reserva.</p>
+    <% } %>
+    <br>
+    <a href="/">Volver al inicio</a>
+</body>
+</html>
