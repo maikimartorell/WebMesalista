@@ -3,36 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrar llegada - MesaLista</title>
-    <!-- BIBLIOTECA PARA LEER CODIGOS QR!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
+    <title>Registrar llegada - Trabajador</title>
+
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/coloresTrabajador.css">
+
+    <!-- BIBLIOTECA PARA LEER CODIGOS QR -->
     <script src="https://unpkg.com/html5-qrcode"></script>
 </head>
 
+<body class="paginaTrabajador">
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
 
-<body>
-    <h1>Registrar llegada de un cliente</h1>
-    <p> Escanea el código QR que presenta el cliente para registrar su llegada. </p>
-    <!-- ZONA DONDE SE MOSTRARA LA CAMARA -->
-    <div id="lectorQR" style="width: 350px; max-width: 100%;"></div>
-    <p id="mensaje"></p>
-    <!-- FORMULARIO PARA ENVIAR EL QR A LA API -->
-    <form id="formularioQR" action="/trabajador/registrarLlegadaQR" method="POST">
-        <input type="hidden" id="qr" name="qr">
-    </form>
-    <br>
-    <button type="button" id="iniciarCamara"> Activar cámara </button>
-    <button type="button" id="detenerCamara"> Detener cámara </button>
-    <br><br>
-    <a href="/trabajador">Volver al inicio</a>
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador">
+                    <button type="button">Volver</button>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section>
+            <div class="titulo">
+                <h1>Registrar llegada de un cliente</h1>
+                <p>Escanea el código QR que presenta el cliente para registrar su llegada.</p>
+            </div>
+            <div class="datos">
+                <!-- ZONA DONDE SE MOSTRARA LA CAMARA -->
+                <div id="lectorQR" style="width: 350px; max-width: 100%;"></div>
+                <p id="mensaje"></p>
+                <!-- FORMULARIO PARA ENVIAR EL QR A LA API -->
+                <form id="formularioQR" action="/trabajador/registrarLlegadaQR" method="POST">
+                    <input type="hidden" id="qr" name="qr">
+                </form>
+                <div class="botones">
+                    <button type="button" id="iniciarCamara">Activar cámara</button>
+                    <button type="button" id="detenerCamara">Detener cámara</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
     <script>
-        //CREAR EL LECTOR QR
+        // CREAR EL LECTOR QR
         const lector = new Html5Qrcode("lectorQR");
-        console.log('Biblioteca QR:', typeof Html5Qrcode);
         //RECUPERAR LOS ELEMENTOS HTML
         const botonIniciar = document.getElementById('iniciarCamara');
         const botonDetener = document.getElementById('detenerCamara');
         const mensaje = document.getElementById('mensaje');
-
         //INDICAR SI EL LECTOR ESTA ACTIVO
         let camaraActiva = false;
         let qrProcesado = false;
@@ -41,7 +86,6 @@
             if (camaraActiva) {
                 return;
             }
-        
             try {
                 mensaje.textContent = 'Iniciando cámara...';
                 const camaras = await Html5Qrcode.getCameras();
@@ -53,7 +97,7 @@
                 await lector.start(
                     camaras[0].id,
                     { fps: 10, qrbox: { width: 250, height: 250 } },
-                    //CUANDO SE DETECTA UN QR
+                    // CUANDO SE DETECTA UN QR
                     async (textoQR) => {
                         mensaje.textContent = 'QR detectado. Preparando envío...';
                         //EVITAR PROCESAR EL MISMO QR VARIAS VECES
@@ -61,20 +105,18 @@
                             return;
                         }
                         qrProcesado = true;
-                        //GUARDAR EL CONTENIDO DEL QR
+                        // GUARDAR EL CONTENIDO DEL QR
                         document.getElementById('qr').value = textoQR;
-                        console.log('QR DETECTADO:', textoQR);
                         mensaje.textContent = 'QR guardado. Deteniendo cámara...';
                         try {
                             await lector.stop();
                             camaraActiva = false;
                         } catch (error) {
-                            console.error('Error al detener la cámara:', error);
                         }
+
                         //ENVIAR EL FORMULARIO
                         mensaje.textContent = 'Enviando QR al servidor...';
                         document.getElementById('formularioQR').submit();
-                        console.log('ENVIANDO FORMULARIO AL SERVIDOR');
                     },
                     //IGNORAR LOS ERRORES DE LECTURA
                     (errorLectura) => {
@@ -85,9 +127,8 @@
             } catch (error) {
                 mensaje.textContent = 'Error al activar la cámara: ' + String(error);
             }
-                    
         });
-        // DETENER LA CAMARA MANUALMENTE
+        //DETENER LA CAMARA MANUALMENTE
         botonDetener.addEventListener('click', async () => {
             if (camaraActiva) {
                 await lector.stop();

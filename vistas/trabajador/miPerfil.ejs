@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi perfil - MesaLista</title>
 
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/generica.css">
     <link rel="stylesheet" href="/tarjeta.css">
@@ -15,29 +16,51 @@
     <header>
         <nav>
             <div class="marca">
-                <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
                 <h1>MesaLista</h1>
             </div>
 
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
             <div class="botones">
-                <button type="button" onclick="window.location.href='/trabajador'">
-                    Volver al inicio
-                </button>
+                <a href="/trabajador/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
+
+                <a href="/trabajador/cerrarLocal">
+                    <button type="button">Cerrar local</button>
+                </a>
+
+                <form action="/trabajador/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
             </div>
         </nav>
     </header>
+
     <main>
         <section class="centro">
             <div class="titulo">
                 <h1>Mi perfil</h1>
             </div>
+
             <div class="tarjeta">
-                <h2>Datos del trabajador</h2>
-                <div class="perfilDatos">
+                <h2 class="bienvenida">Bienvenido, <%= usuario.name %></h2>
+
+                <h2>Datos de tu cuenta</h2>
+
+                <div class="info">
                     <p><strong>ID:</strong> <%= usuario.id %></p>
                     <p><strong>Nombre:</strong> <%= usuario.name %></p>
-                    <p><strong>Correo electrónico:</strong> <%= usuario.email %></p>
+                    <p><strong>Correo:</strong> <%= usuario.email %></p>
                     <p><strong>Rol:</strong> <%= usuario.role %></p>
+
                     <p>
                         <strong>Estado:</strong>
                         <% if (usuario.active) { %>
@@ -52,17 +75,17 @@
     </main>
 
     <footer>
-        <div>
+        <div class="contacto">
             <h3>Contacto</h3>
             <p>Correo electrónico: contacto@mesalista.es</p>
             <p>Teléfono: +34 600 000 000</p>
         </div>
+
         <div>
             <p>© 2026 MesaLista. Todos los derechos reservados.</p>
         </div>
     </footer>
 
     <script src="/src/cliente/index.js"></script>
-
 </body>
 </html>

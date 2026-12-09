@@ -5,379 +5,123 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modificar mesas - MesaLista</title>
-    <% if (mensaje) { %>
-        <p class="mensaje-exito"><%= mensaje %></p>
-    <% } %>
 
-    <% if (error) { %>
-        <p class="mensaje-error"><%= error %></p>
-    <% } %>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 30px;
-            background-color: #f5f5f5;
-        }
-
-        h1, h2, h3 {
-            color: #333;
-        }
-
-        .informacion-reserva,
-        .zona,
-        .ficha-mesa {
-            background-color: white;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 10px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-        }
-
-        .pestanas {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin: 25px 0;
-        }
-
-        .pestana {
-            padding: 13px 20px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            background-color: white;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        .pestana.activa {
-            background-color: #b65b35;
-            color: white;
-            border-color: #b65b35;
-        }
-
-        .contenido-pestana {
-            display: none;
-        }
-
-        .contenido-pestana.activo {
-            display: block;
-        }
-
-        .leyenda {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin: 20px 0;
-        }
-
-        .elemento-leyenda {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .color-leyenda {
-            width: 18px;
-            height: 18px;
-            border: 2px solid;
-            border-radius: 4px;
-        }
-
-        .asignada {
-            background-color: #17801b;
-            border-color: #3bdd43;
-            color: #1b7530;
-        }
-
-        .disponible {
-            background-color: #a5d6a7;
-            border-color: #388e3c;
-        }
-
-        .ocupada {
-            background-color: #ef9a9a;
-            border-color: #d32f2f;
-        }
-
-        .bloqueada {
-            background-color: #bdbdbd;
-            border-color: #616161;
-        }
-
-        .seleccionada {
-            outline: 4px solid #1976d2;
-            outline-offset: 3px;
-        }
-
-        .zona-plano {
-            background-color: white;
-            padding: 20px;
-            margin: 25px 0;
-            border-radius: 10px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-        }
-
-        .contenedor-plano {
-            overflow: auto;
-            padding: 10px;
-        }
-
-        .plano {
-            position: relative;
-            width: 1000px;
-            height: 620px;
-            background-color: #fafafa;
-            border: 2px solid #ccc;
-            border-radius: 10px;
-        }
-
-        .mesa {
-            position: absolute;
-            width: 100px;
-            height: 80px;
-            border: 3px solid;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            box-sizing: border-box;
-            font-size: 13px;
-            text-align: center;
-            color: #222;
-            cursor: pointer;
-        }
-
-        .mesa.round {
-            border-radius: 50%;
-        }
-
-        .mesa.rect {
-            border-radius: 10px;
-        }
-
-        .mesa strong {
-            font-size: 16px;
-        }
-
-        .mesa:hover:not(:disabled) {
-            filter: brightness(0.9);
-            transform: scale(1.05);
-        }
-
-        .mesa:disabled {
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-        .mesa:focus-visible {
-            outline: 4px solid #1976d2;
-            outline-offset: 3px;
-        }
-
-        .mesas-extra {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .mesa-extra {
-            padding: 15px;
-            background-color: #bdbdbd;
-            border: 2px solid #616161;
-            border-radius: 8px;
-            min-width: 130px;
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-        .mesa-extra.disponible {
-            cursor: pointer;
-            opacity: 1;
-        }
-
-        .ficha-mesa p {
-            margin: 12px 0;
-        }
-
-        button[type="submit"] {
-            padding: 12px 20px;
-            background-color: #b65b35;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        button[type="submit"]:hover {
-            background-color: #914328;
-        }
-
-        .volver {
-            display: inline-block;
-            margin-top: 20px;
-        }
-    </style>
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/coloresTrabajador.css">
+    <link rel="stylesheet" href="/planoMesas.css">
 </head>
 
-<body>
-    <h1>Modificar mesas de reserva</h1>
-    <div class="informacion-reserva">
-        <h2>Información de la reserva</h2>
-        <p><strong>Identificador:</strong> <%= reserva.id %></p>
-        <p>
-            <strong>Cliente:</strong>
-            <%= reserva.name || 'No disponible' %>
-        </p>
-        <p><strong>Fecha:</strong> <%= reserva.date %></p>
-        <p><strong>Hora:</strong> <%= reserva.time %></p>
-        <p><strong>Comensales:</strong> <%= reserva.party %></p>
-        <p><strong>Estado:</strong> <%= reserva.status %></p>
-        <p>
-            <strong>Mesa principal:</strong>
-            <%= reserva.table || 'Sin asignar' %>
-        </p>
-        <p>
-            <strong>Mesas asignadas:</strong>
-            <%= reserva.tables ? reserva.tables.join(', ') : reserva.table %>
-        </p>
-    </div>
-    <h2>¿Qué quieres modificar?</h2>
-    <div class="pestanas">
-    <button type="button" class="pestana activa" data-pestana="actuales"> Estado de la sala para esa reserva </button>
-    <button type="button" class="pestana" data-pestana="mover"> Cambiar mesa principal </button>
-    <button type="button" class="pestana" data-pestana="unir"> Unir mesas </button>
-    <button type="button" class="pestana" data-pestana="separar"> Separar mesas </button>
-</div>
-    <% const zonas = ['Sala', 'Terraza']; %>
-    <% const codigosAsignados = reserva.tables || (reserva.table ? [reserva.table] : []); %>
-    <% const codigosUnidos = codigosAsignados.filter(
-        codigo => codigo !== reserva.table
-    ); %>
-    <% const hayMesasSeparables = sala.tables.some(
-        mesa => codigosUnidos.includes(mesa.code)
-    ); %>
+<body class="paginaTrabajador">
 
-<!-- ====================================== -->
-<!-- PESTAÑA 1: MESAS PARA ESTA RESERVA      -->
-<!-- ====================================== -->
-<section class="contenido-pestana activo" id="contenido-actuales">
-    <div class="zona-plano">
-        <h2>Mesas para esta reserva</h2>
-        <p>
-            Se muestra la disponibilidad de las mesas para la fecha y hora
-            de esta reserva. En verde aparecen las mesas que tiene asignadas.
-        </p>
-        <div class="leyenda">
-            <div class="elemento-leyenda">
-                <div class="color-leyenda asignada"></div>
-                <span>Asignada a esta reserva</span>
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
             </div>
-            <div class="elemento-leyenda">
-                <div class="color-leyenda disponible"></div>
-                <span>Disponible para esta reserva</span>
+
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="botones">
+                <a href="/trabajador">
+                    <button type="button">Volver</button>
+                </a>
             </div>
-            <div class="elemento-leyenda">
-                <div class="color-leyenda ocupada"></div>
-                <span>No disponible para esta reserva</span>
+        </nav>
+    </header>
+
+    <main>
+            <div class="titulo">
+                <h1>Modificar mesas de reserva</h1>
+                <p>Consulta y modifica la distribución de las mesas asignadas.</p>
             </div>
-        </div>
-        <% zonas.forEach(nombreZona => { %>
-            <div class="zona-plano">
-                <h3><%= nombreZona %></h3>
-                <div class="contenedor-plano">
-                    <div class="plano">
-                        <% sala.tables
-                            .filter(mesa =>
-                                mesa.zone === nombreZona &&
-                                mesa.pos_x !== null &&
-                                mesa.pos_y !== null
-                            )
-                            .forEach(mesa => {
-                                const asignada = codigosAsignados.includes(mesa.code);
-                                const candidata = mesasDisponibles.some(
-                                    disponible => disponible.code === mesa.code
-                                );
-                                const claseEstado = asignada
-                                    ? 'asignada'
-                                    : (candidata ? 'disponible' : 'ocupada');
-                        %>
-                            <div class="mesa <%= mesa.shape %> <%= claseEstado %>" style="left: <%= mesa.pos_x %>px; top: <%= mesa.pos_y %>px;">
-                                <strong><%= mesa.code %></strong>
-                                <span> Cap. <%= mesa.min_capacity %>-<%= mesa.max_capacity %> </span>
-                                <span>
-                                    <%= asignada
-                                        ? 'Asignada a esta reserva'
-                                        : (candidata
-                                            ? 'Disponible para esta reserva'
-                                            : 'No disponible para esta reserva') %>
-                                </span>
-                            </div>
-                        <% }); %>
+            <!-- MENSAJES -->
+            <% if (mensaje) { %>
+                <div class="tarjeta">
+                    <p class="mensaje"><%= mensaje %></p>
+                </div>
+            <% } %>
+            <% if (error) { %>
+                <div class="tarjeta">
+                    <p class="mensaje"><%= error %></p>
+                </div>
+            <% } %>
+            <!-- INFORMACIÓN DE LA RESERVA -->
+            <!-- INFORMACIÓN DE LA RESERVA -->
+            <section class="centro">
+                <div class="tarjeta">
+                    <h2 class="bienvenida">Información de la reserva</h2>
+                    <div class="info">
+                        <p><strong>Identificador:</strong> <%= reserva.id %></p>
+                        <p><strong>Cliente:</strong> <%= reserva.name || 'No disponible' %></p>
+                        <p><strong>Fecha:</strong> <%= reserva.date %></p>
+                        <p><strong>Hora:</strong> <%= reserva.time %></p>
+                        <p><strong>Comensales:</strong> <%= reserva.party %></p>
+                        <p><strong>Estado:</strong> <%= reserva.status %></p>
+                        <p><strong>Mesa principal:</strong> <%= reserva.table || 'Sin asignar' %></p>
+                        <p><strong>Mesas asignadas:</strong> <%= reserva.tables ? reserva.tables.join(', ') : reserva.table %></p>
                     </div>
                 </div>
-            </div>
-        <% }); %>
-        <div class="zona-plano">
-            <h3>Mesas auxiliares</h3>
-            <div class="mesas-extra">
-                <% sala.tables
-                    .filter(mesa => mesa.join_only)
-                    .forEach(mesa => {
-                        const asignada = codigosAsignados.includes(mesa.code);
-                        const candidata = mesasDisponibles.some(
-                            disponible => disponible.code === mesa.code
-                        );
-                        const claseEstado = asignada
-                            ? 'disponible asignada'
-                            : (candidata ? 'disponible' : '');
-
-                %>
-                    <div class="mesa-extra <%= claseEstado %>">
-                        <strong><%= mesa.code %></strong>
-                        <br>
-                        <%= asignada
-                            ? 'Asignada a esta reserva'
-                            : (candidata
-                                ? 'Disponible para esta reserva'
-                                : 'No disponible para esta reserva') %>
+            </section>
+            <h5> </h5>
+            <!-- PESTAÑAS -->
+            <section class="centro">
+                <div class="tarjeta">
+                    <h2>¿Qué quieres modificar?</h2>
+                    <div class="pestanas">
+                        <button type="button" class="pestana activa" data-pestana="actuales"> Estado de la sala para esa reserva </button>
+                        <button type="button" class="pestana" data-pestana="mover"> Cambiar mesa principal </button>
+                        <button type="button" class="pestana" data-pestana="unir"> Unir mesas </button>
+                        <button type="button" class="pestana" data-pestana="separar"> Separar mesas </button>
                     </div>
-                <% }); %>
-            </div>
-        </div>
-    </div>
-</section>
+                </div>
+            </section>
+            <% const zonas = ['Sala', 'Terraza']; %>
+            <% const codigosAsignados = reserva.tables || (reserva.table ? [reserva.table] : []); %>
+            <% const codigosUnidos = codigosAsignados.filter(
+                codigo => codigo !== reserva.table
+            ); %>
+            <% const hayMesasSeparables = sala.tables.some(
+                mesa => codigosUnidos.includes(mesa.code)
+            ); %>
 
-    <!-- ====================================== -->
-    <!-- PESTAÑA 2: CAMBIAR MESA PRINCIPAL      -->
-    <!-- ====================================== -->
-
-    <section class="contenido-pestana activo" id="contenido-mover">
-        <div class="zona-plano">
-            <h2>Cambiar mesa principal</h2>
-            <p>
-                Selecciona una nueva mesa principal para la reserva.
-                Solo podrás elegir mesas disponibles y compatibles.
-            </p>
-            <div class="leyenda">
-                <div class="elemento-leyenda">
-                    <div class="color-leyenda disponible"></div>
-                    <span>Disponible para esta reserva</span>
+            <!-- ====================================== -->
+            <!-- PESTAÑA 1: MESAS PARA ESTA RESERVA      -->
+            <!-- ====================================== -->
+            <section class="contenido-pestana activo" id="contenido-actuales">
+                <h2>Mesas para esta reserva</h2>
+                <p>
+                    Se muestra la disponibilidad de las mesas para la fecha y hora
+                    de esta reserva. En verde aparecen las mesas que tiene asignadas.
+                </p>
+                <h3>Estado de las mesas</h3>
+                <div class="leyenda">
+                    <div class="elemento-leyenda">
+                        <div class="color-leyenda asignada"></div>
+                        <span>Asignada a la reserva</span>
+                    </div>
+                    <div class="elemento-leyenda">
+                        <div class="color-leyenda disponible"></div>
+                        <span>Disponible</span>
+                    </div>
+                    <div class="elemento-leyenda">
+                        <div class="color-leyenda ocupada"></div>
+                        <span>No disponible</span>
+                    </div>
                 </div>
-                <div class="elemento-leyenda">
-                    <div class="color-leyenda ocupada"></div>
-                    <span>No disponible</span>
-                </div>
-                <div class="elemento-leyenda">
-                    <div class="color-leyenda bloqueada"></div>
-                    <span>Fuera de servicio o no compatible</span>
-                </div>
-            </div>
-            <form action="/trabajador/reservas/<%= reserva.id %>/mover" method="POST" id="formMover">
                 <% zonas.forEach(nombreZona => { %>
-                    <div class="zona-plano">
-                        <h3><%= nombreZona %></h3>
+                    <section class="sala-contenedor">
+                    <div class="tarjeta tarjeta-plano">
+                        <h2>Plano de <%= nombreZona %></h2>
                         <div class="contenedor-plano">
                             <div class="plano">
                                 <% sala.tables
@@ -387,204 +131,88 @@
                                         mesa.pos_y !== null
                                     )
                                     .forEach(mesa => {
-                                        const candidata = mesasDisponibles.find(
-                                            disponible => disponible.id === mesa.id
-                                        );
-                                        const seleccionable =
-                                            candidata &&
-                                            (reserva.status !== 'seated' || mesa.state === 'free') &&
-                                            candidata.fits_as_main === true;
+                                        const asignada = codigosAsignados.includes(mesa.code);
+                                        const candidata = mesasDisponibles.some(disponible => disponible.code === mesa.code);
+                                        const claseEstado = asignada
+                                            ? 'asignada'
+                                            : (candidata ? 'disponible' : 'ocupada');
                                 %>
-                                    <button
-                                        type="button"
-                                        class="mesa <%= mesa.shape %> <%= seleccionable ? 'disponible' : (mesa.state === 'out_of_service' ? 'bloqueada' : 'ocupada') %>"
-                                        data-mesa-id="<%= mesa.id %>"
-                                        data-mesa-code="<%= mesa.code %>"
-                                        <%= seleccionable ? '' : 'disabled' %>
-                                        style="
-                                            left: <%= mesa.pos_x %>px;
-                                            top: <%= mesa.pos_y %>px;
-                                        "
-                                    >
+                                    <div class="mesa <%= mesa.shape %> <%= claseEstado %>" style="left: <%= mesa.pos_x %>px; top: <%= mesa.pos_y %>px;">
                                         <strong><%= mesa.code %></strong>
-                                        <span> Cap. <%= mesa.min_capacity %>-<%= mesa.max_capacity %> </span>
+                                        <span>Cap. <%= mesa.min_capacity %>-<%= mesa.max_capacity %></span>
                                         <span>
-                                            <%= seleccionable
-                                                ? 'Disponible'
-                                                : (mesa.state === 'out_of_service'
-                                                    ? 'Fuera de servicio'
-                                                    : (candidata && !candidata.fits_as_main
-                                                        ? 'No compatible'
-                                                        : 'No disponible')) %>
+                                            <%= asignada
+                                                ? 'Asignada a la reserva'
+                                                : (candidata
+                                                    ? 'Disponible'
+                                                    : 'No disponible') %>
                                         </span>
-                                    </button>
+                                    </div>
                                 <% }); %>
                             </div>
                         </div>
                     </div>
+                    </section>
                 <% }); %>
                 <div class="ficha-mesa">
-                    <h3>Nueva mesa principal</h3>
-                    <p id="textoMover"> Todavía no has seleccionado ninguna mesa. </p>
-                    <input type="hidden" name="table_id" id="table_id_mover">
-                    <input type="hidden" name="date" value="<%= reserva.date %>">
-                    <button type="submit"> Confirmar cambio de mesa </button>
-                </div>
-            </form>
-        </div>
-    </section>
-
-    <!-- ====================================== -->
-    <!-- PESTAÑA 3: UNIR MESAS                  -->
-    <!-- ====================================== -->
-
-    <section class="contenido-pestana" id="contenido-unir">
-        <div class="zona-plano">
-            <h2>Unir mesas</h2>
-            <p>
-                Selecciona las mesas libres que quieras unir a esta reserva.
-                Puedes seleccionar varias.
-            </p>
-            <div class="leyenda">
-                <div class="elemento-leyenda">
-                    <div class="color-leyenda disponible"></div>
-                    <span>Disponible para unir</span>
-                </div>
-                <div class="elemento-leyenda">
-                    <div class="color-leyenda bloqueada"></div>
-                    <span>No disponible</span>
-                </div>
-                <div class="elemento-leyenda">
-                    <div class="color-leyenda seleccionada"></div>
-                    <span>Seleccionada</span>
-                </div>
-            </div>
-            <form action="/trabajador/reservas/<%= reserva.id %>/unirMesas" method="POST" id="formUnir">
-                <% zonas.forEach(nombreZona => { %>
-                    <div class="zona-plano">
-                        <h3><%= nombreZona %></h3>
-                        <div class="contenedor-plano">
-                            <div class="plano">
-                                <% sala.tables
-                                    .filter(mesa =>
-                                        mesa.zone === nombreZona &&
-                                        mesa.pos_x !== null &&
-                                        mesa.pos_y !== null
-                                    )
-                                    .forEach(mesa => {
-                                        const candidata = mesasDisponibles.find(
-                                            disponible => disponible.id === mesa.id
-                                        );
-                                        const seleccionable =
-                                            candidata &&
-                                            (reserva.status !== 'seated' || mesa.state === 'free') &&
-                                            !codigosAsignados.includes(mesa.code);
-                                %>
-                                    <button
-                                        type="button"
-                                        class="mesa <%= mesa.shape %> <%= seleccionable ? 'disponible' : (mesa.state === 'out_of_service' ? 'bloqueada' : 'ocupada') %>"
-                                        data-mesa-id="<%= mesa.id %>"
-                                        data-mesa-code="<%= mesa.code %>"
-                                        <%= seleccionable ? '' : 'disabled' %>
-                                        style="
-                                            left: <%= mesa.pos_x %>px;
-                                            top: <%= mesa.pos_y %>px;
-                                        "
-                                    >
-                                        <strong><%= mesa.code %></strong>
-                                        <span> Cap. <%= mesa.min_capacity %>-<%= mesa.max_capacity %> </span>
-                                        <span>
-                                            <%= seleccionable
-                                                ? 'Disponible'
-                                                : (codigosAsignados.includes(mesa.code)
-                                                    ? 'Ya asignada'
-                                                    : (mesa.state === 'out_of_service'
-                                                        ? 'Fuera de servicio'
-                                                        : 'No disponible')) %>
-                                        </span>
-                                    </button>
-                                <% }); %>
-                            </div>
-                        </div>
-                    </div>
-                <% }); %>
-                <div class="zona-plano">
-                    <h3>Mesas auxiliares</h3>
+                    <h2>Mesas auxiliares</h2>
                     <div class="mesas-extra">
                         <% sala.tables
                             .filter(mesa => mesa.join_only)
                             .forEach(mesa => {
-                                const candidata = mesasDisponibles.find(
-                                    disponible => disponible.id === mesa.id
+                                const asignada = codigosAsignados.includes(mesa.code);
+
+                                const candidata = mesasDisponibles.some(
+                                    disponible => disponible.code === mesa.code
                                 );
-                                const seleccionable =
-                                    candidata &&
-                                    (reserva.status !== 'seated' || mesa.state === 'free') &&
-                                    !codigosAsignados.includes(mesa.code);
+
+                                const claseEstado = asignada
+                                    ? 'disponible asignada'
+                                    : (candidata ? 'disponible' : '');
                         %>
-                            <button
-                                type="button"
-                                class="mesa-extra <%= seleccionable ? 'disponible' : '' %>"
-                                data-mesa-id="<%= mesa.id %>"
-                                data-mesa-code="<%= mesa.code %>"
-                                <%= seleccionable ? '' : 'disabled' %>
-                            >
+                            <div class="mesa-extra <%= claseEstado %>">
                                 <strong><%= mesa.code %></strong>
                                 <br>
-                                <%= seleccionable
-                                    ? 'Disponible para unir'
-                                    : 'No disponible' %>
-                            </button>
+                                <%= asignada
+                                    ? 'Asignada a la reserva'
+                                    : (candidata
+                                        ? 'Disponible'
+                                        : 'No disponible') %>
+                            </div>
                         <% }); %>
                     </div>
                 </div>
-                <div class="ficha-mesa">
-                    <input type="hidden" name="date" value="<%= reserva.date %>">
-                    <h3>Mesas seleccionadas</h3>
-                    <p id="textoUnir"> Todavía no has seleccionado ninguna mesa. </p>
-                    <div id="camposMesasUnir"></div>
-                    <button type="submit"> Confirmar unión de mesas </button>
-                </div>
-            </form>
-        </div>
-    </section>
+            </section>
 
 
-    <!-- ====================================== -->
-    <!-- PESTAÑA 4: SEPARAR MESAS               -->
-    <!-- ====================================== -->
-
-    <section class="contenido-pestana" id="contenido-separar">
-        <div class="zona-plano">
-            <h2>Separar mesas</h2>
-            <p>
-                Selecciona una mesa que actualmente esté unida a esta reserva.
-                La mesa principal no se puede separar.
-            </p>
-            <% if (!hayMesasSeparables) { %>
-                <div class="ficha-mesa">
-                    <p> Esta reserva no tiene otras mesas unidas que puedan separarse. </p>
-                </div>
-            <% } else { %>
+            <!-- ====================================== -->
+            <!-- PESTAÑA 2: CAMBIAR MESA PRINCIPAL      -->
+            <!-- ====================================== -->
+            <section class="contenido-pestana" id="contenido-mover">
+                <h2>Cambiar mesa principal</h2>
+                <p>
+                    Selecciona una nueva mesa principal para la reserva.
+                    Solo podrás elegir mesas disponibles y compatibles.
+                </p>
                 <div class="leyenda">
                     <div class="elemento-leyenda">
                         <div class="color-leyenda disponible"></div>
-                        <span>Mesa unida: seleccionable</span>
+                        <span>Disponible</span>
                     </div>
                     <div class="elemento-leyenda">
                         <div class="color-leyenda ocupada"></div>
-                        <span>Mesa principal</span>
+                        <span>No disponible</span>
                     </div>
                     <div class="elemento-leyenda">
                         <div class="color-leyenda bloqueada"></div>
-                        <span>Otra mesa</span>
+                        <span>Fuera de servicio o no compatible</span>
                     </div>
                 </div>
-
-                <form action="/trabajador/reservas/<%= reserva.id %>/separarMesa" method="POST" id="formSeparar">
+                <form action="/trabajador/reservas/<%= reserva.id %>/mover" method="POST" id="formMover">
                     <% zonas.forEach(nombreZona => { %>
-                        <div class="zona-plano">
-                            <h3><%= nombreZona %></h3>
+                        <section class="sala-contenedor">
+                        <div class="tarjeta tarjeta-plano">
+                            <h2>Plano de <%= nombreZona %></h2>
                             <div class="contenedor-plano">
                                 <div class="plano">
                                     <% sala.tables
@@ -594,18 +222,20 @@
                                             mesa.pos_y !== null
                                         )
                                         .forEach(mesa => {
-                                            const esPrincipal =
-                                                mesa.code === reserva.table;
-
-                                            const separable =
-                                                codigosUnidos.includes(mesa.code);
+                                            const candidata = mesasDisponibles.find(
+                                                disponible => disponible.id === mesa.id
+                                            );
+                                            const seleccionable =
+                                                candidata &&
+                                                (reserva.status !== 'seated' || mesa.state === 'free') &&
+                                                candidata.fits_as_main === true;
                                     %>
                                         <button
                                             type="button"
-                                            class="mesa <%= mesa.shape %> <%= separable ? 'disponible' : (esPrincipal ? 'ocupada' : 'bloqueada') %>"
+                                            class="mesa <%= mesa.shape %> <%= seleccionable ? 'disponible' : (mesa.state === 'out_of_service' ? 'bloqueada' : 'ocupada') %>"
                                             data-mesa-id="<%= mesa.id %>"
                                             data-mesa-code="<%= mesa.code %>"
-                                            <%= separable ? '' : 'disabled' %>
+                                            <%= seleccionable ? '' : 'disabled' %>
                                             style="
                                                 left: <%= mesa.pos_x %>px;
                                                 top: <%= mesa.pos_y %>px;
@@ -614,94 +244,343 @@
                                             <strong><%= mesa.code %></strong>
                                             <span> Cap. <%= mesa.min_capacity %>-<%= mesa.max_capacity %> </span>
                                             <span>
-                                                <%= separable
-                                                    ? 'Unida a la reserva'
-                                                    : (esPrincipal
-                                                        ? 'Mesa principal'
-                                                        : 'Otra mesa') %>
+                                                <%= seleccionable
+                                                    ? 'Disponible'
+                                                    : (mesa.state === 'out_of_service'
+                                                        ? 'Fuera de servicio'
+                                                        : (candidata && !candidata.fits_as_main
+                                                            ? 'No compatible'
+                                                            : 'No disponible')) %>
                                             </span>
                                         </button>
                                     <% }); %>
                                 </div>
                             </div>
                         </div>
+                        </section>
                     <% }); %>
-                    <div class="zona-plano">
+                    <h5> </h5>
+                    <div class="ficha-mesa">
+                        <h3>Nueva mesa principal</h3>
+                        <p id="textoMover"> Todavía no has seleccionado ninguna mesa. </p>
+                        <input type="hidden" name="table_id" id="table_id_mover">
+                        <input type="hidden" name="date" value="<%= reserva.date %>">
+                        <div class="botones"> <button type="submit">Confirmar cambio de mesa</button> </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ====================================== -->
+            <!-- PESTAÑA 3: UNIR MESAS                  -->
+            <!-- ====================================== -->
+            <section class="contenido-pestana" id="contenido-unir">
+                <h2>Unir mesas</h2>
+                <p>
+                    Selecciona las mesas libres que quieras unir a esta reserva.
+                    Puedes seleccionar varias.
+                </p>
+                <div class="leyenda">
+                    <div class="elemento-leyenda">
+                        <div class="color-leyenda disponible"></div>
+                        <span>Disponible para unir</span>
+                    </div>
+                    <div class="elemento-leyenda">
+                        <div class="color-leyenda bloqueada"></div>
+                        <span>No disponible</span>
+                    </div>
+                    <div class="elemento-leyenda">
+                        <div class="color-leyenda seleccionada"></div>
+                        <span>Seleccionada</span>
+                    </div>
+                </div>              
+                <form action="/trabajador/reservas/<%= reserva.id %>/unirMesas" method="POST" id="formUnir">
+                    <% zonas.forEach(nombreZona => { %>
+                        <section class="sala-contenedor">
+                        <div class="tarjeta tarjeta-plano">
+                            <h2>Plano de <%= nombreZona %></h2>
+                            <div class="contenedor-plano">
+                                <div class="plano">
+                                    <% sala.tables
+                                        .filter(mesa =>
+                                            mesa.zone === nombreZona &&
+                                            mesa.pos_x !== null &&
+                                            mesa.pos_y !== null
+                                        )
+                                        .forEach(mesa => {
+                                            const candidata = mesasDisponibles.find(
+                                                disponible => disponible.id === mesa.id
+                                            );
+
+                                            const seleccionable =
+                                                candidata &&
+                                                (reserva.status !== 'seated' || mesa.state === 'free') &&
+                                                !codigosAsignados.includes(mesa.code);
+                                    %>
+                                        <button
+                                            type="button"
+                                            class="mesa <%= mesa.shape %> <%= seleccionable ? 'disponible' : (mesa.state === 'out_of_service' ? 'bloqueada' : 'ocupada') %>"
+                                            data-mesa-id="<%= mesa.id %>"
+                                            data-mesa-code="<%= mesa.code %>"
+                                            <%= seleccionable ? '' : 'disabled' %>
+                                            style="
+                                                left: <%= mesa.pos_x %>px;
+                                                top: <%= mesa.pos_y %>px;
+                                            "
+                                        >
+                                            <strong><%= mesa.code %></strong>
+                                            <span> Cap. <%= mesa.min_capacity %>-<%= mesa.max_capacity %> </span>
+                                            <span>
+                                                <%= seleccionable
+                                                    ? 'Disponible'
+                                                    : (codigosAsignados.includes(mesa.code)
+                                                        ? 'Ya asignada'
+                                                        : (mesa.state === 'out_of_service'
+                                                            ? 'Fuera de servicio'
+                                                            : 'No disponible')) %>
+                                            </span>
+                                        </button>
+                                    <% }); %>
+                                </div>
+                            </div>
+                        </div>
+                        </section>
+                    <% }); %>
+                    <h5> </h5>
+                    <div class="ficha-mesa">
                         <h3>Mesas auxiliares</h3>
                         <div class="mesas-extra">
                             <% sala.tables
                                 .filter(mesa => mesa.join_only)
                                 .forEach(mesa => {
-                                    const esPrincipal =
-                                        mesa.code === reserva.table;
-                                    const separable =
-                                        codigosUnidos.includes(mesa.code);
+                                    const candidata = mesasDisponibles.find(
+                                        disponible => disponible.id === mesa.id
+                                    );
+                                    const seleccionable =
+                                        candidata &&
+                                        (reserva.status !== 'seated' || mesa.state === 'free') &&
+                                        !codigosAsignados.includes(mesa.code);
                             %>
-                                <button type="button" class="mesa-extra <%= separable ? 'disponible' : '' %>" data-mesa-id="<%= mesa.id %>" data-mesa-code="<%= mesa.code %>" <%= separable ? '' : 'disabled' %>>
+                                <button type="button" class="mesa-extra <%= seleccionable ? 'disponible' : '' %>" data-mesa-id="<%= mesa.id %>" data-mesa-code="<%= mesa.code %>" <%= seleccionable ? '' : 'disabled' %>>
                                     <strong><%= mesa.code %></strong>
                                     <br>
-                                    <%= separable
-                                        ? 'Unida a la reserva'
-                                        : (esPrincipal
-                                            ? 'Mesa principal'
-                                            : 'Otra mesa') %>
+                                    <%= seleccionable
+                                        ? 'Disponible para unir'
+                                        : 'No disponible' %>
                                 </button>
                             <% }); %>
                         </div>
                     </div>
+                    <h5></h5>
                     <div class="ficha-mesa">
-                        <h3>Mesa seleccionada para separar</h3>
-                        <p id="textoSeparar"> Todavía no has seleccionado ninguna mesa. </p>
-                        <input type="hidden" name="table_id" id="table_id_separar">
+                        <h3>Mesas seleccionadas</h3>
+                        <p id="textoUnir"> Todavía no has seleccionado ninguna mesa. </p>
+                        <div id="camposMesasUnir"></div>
                         <input type="hidden" name="date" value="<%= reserva.date %>">
-                        <button type="submit"> Confirmar separación </button>
+                        <div class="botones"> <button type="submit">Confirmar unión de mesas</button> </div>
                     </div>
                 </form>
-            <% } %>
+            </section>
+
+            <!-- ====================================== -->
+            <!-- PESTAÑA 4: SEPARAR MESAS               -->
+            <!-- ====================================== -->
+            <section class="contenido-pestana" id="contenido-separar">
+                <h2>Separar mesas</h2>
+                <p>
+                    Selecciona una mesa que actualmente esté unida a esta reserva.
+                    La mesa principal no se puede separar.
+                </p>
+                <% if (!hayMesasSeparables) { %>
+                    <div class="ficha-mesa">
+                        <p> Esta reserva no tiene otras mesas unidas que puedan separarse. </p>
+                    </div>
+                <% } else { %>
+                    <div class="tarjeta">
+                        <h3>Estado de las mesas</h3>
+                        <div class="leyenda">
+                            <div class="elemento-leyenda">
+                                <div class="color-leyenda disponible"></div>
+                                <span>Mesa unida: seleccionable</span>
+                            </div>
+                            <div class="elemento-leyenda">
+                                <div class="color-leyenda ocupada"></div>
+                                <span>Mesa principal</span>
+                            </div>
+                            <div class="elemento-leyenda">
+                                <div class="color-leyenda bloqueada"></div>
+                                <span>Otra mesa</span>
+                            </div>
+                        </div>
+                    </div>
+                    <form action="/trabajador/reservas/<%= reserva.id %>/separarMesa" method="POST" id="formSeparar">
+                        <% zonas.forEach(nombreZona => { %>
+                            <section class="sala-contenedor">
+                            <div class="tarjeta tarjeta-plano">
+                                <h2>Plano de <%= nombreZona %></h2>
+                                <div class="contenedor-plano">
+                                    <div class="plano">
+                                        <% sala.tables
+                                            .filter(mesa =>
+                                                mesa.zone === nombreZona &&
+                                                mesa.pos_x !== null &&
+                                                mesa.pos_y !== null
+                                            )
+                                            .forEach(mesa => {
+                                                const esPrincipal =
+                                                    mesa.code === reserva.table;
+
+                                                const separable =
+                                                    codigosUnidos.includes(mesa.code);
+                                        %>
+                                            <button
+                                                type="button"
+                                                class="mesa <%= mesa.shape %> <%= separable ? 'disponible' : (esPrincipal ? 'ocupada' : 'bloqueada') %>"
+                                                data-mesa-id="<%= mesa.id %>"
+                                                data-mesa-code="<%= mesa.code %>"
+                                                <%= separable ? '' : 'disabled' %>
+                                                style="
+                                                    left: <%= mesa.pos_x %>px;
+                                                    top: <%= mesa.pos_y %>px;
+                                                "
+                                            >
+                                                <strong><%= mesa.code %></strong>
+                                                <span> Cap. <%= mesa.min_capacity %>-<%= mesa.max_capacity %> </span>
+                                                <span>
+                                                    <%= separable
+                                                        ? 'Unida a la reserva'
+                                                        : (esPrincipal
+                                                            ? 'Mesa principal'
+                                                            : 'Otra mesa') %>
+                                                </span>
+                                            </button>
+                                        <% }); %>
+                                    </div>
+                                </div>
+                            </div>
+                            </section>
+                        <% }); %>
+                        <h5> </h5>
+                        <div class="ficha-mesa">
+                            <h3>Mesas auxiliares</h3>
+                            <div class="mesas-extra">
+                                <% sala.tables
+                                    .filter(mesa => mesa.join_only)
+                                    .forEach(mesa => {
+                                        const esPrincipal =
+                                            mesa.code === reserva.table;
+
+                                        const separable =
+                                            codigosUnidos.includes(mesa.code);
+                                %>
+                                    <button type="button" class="mesa-extra <%= separable ? 'disponible' : '' %>" data-mesa-id="<%= mesa.id %>" data-mesa-code="<%= mesa.code %>" <%= separable ? '' : 'disabled' %>>
+                                        <strong><%= mesa.code %></strong>
+                                        <br>
+                                        <%= separable
+                                            ? 'Unida a la reserva'
+                                            : (esPrincipal
+                                                ? 'Mesa principal'
+                                                : 'Otra mesa') %>
+                                    </button>
+                                <% }); %>
+                            </div>
+                        </div>
+                        <h5> </h5>
+                        <div class="ficha-mesa">
+                            <h3>Mesa seleccionada para separar</h3>
+                            <p id="textoSeparar"> Todavía no has seleccionado ninguna mesa. </p>
+                            <input type="hidden" name="table_id" id="table_id_separar">
+                            <input type="hidden" name="date" value="<%= reserva.date %>">
+                            <div class="botones">
+                                <button type="submit">Confirmar separación</button>
+                            </div>
+                        </div>
+                    </form>
+                <% } %>
+            </section>
+            <div class="botones">
+                <a href="/trabajador/reservas">
+                    <button type="button">Volver a las reservas</button>
+                </a>
+            </div>
+    </main>
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
         </div>
-    </section>
-    <a class="volver" href="/trabajador/reservas"> Volver a las reservas</a>
+
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="/src/cliente/index.js"></script>
 
     <script>
-        //CAMBIAR ENTRE LAS CUATRO PESTAÑAS
+        // CAMBIAR ENTRE LAS CUATRO PESTAÑAS
         const botonesPestana = document.querySelectorAll('.pestana');
         const contenidos = document.querySelectorAll('.contenido-pestana');
+
         function mostrarPestana(nombre) {
+
             botonesPestana.forEach(pestana => {
                 pestana.classList.remove('activa');
             });
+
             contenidos.forEach(contenido => {
                 contenido.classList.remove('activo');
             });
+
             document.querySelector(`[data-pestana="${nombre}"]`).classList.add('activa');
             document.getElementById('contenido-' + nombre).classList.add('activo');
         }
+
         botonesPestana.forEach(boton => {
             boton.addEventListener('click', () => {
                 mostrarPestana(boton.dataset.pestana);
             });
         });
+
         // Mostrar primero las mesas actuales.
         mostrarPestana('actuales');
-        //CAMBIAR MESA PRINCIPAL
+
+
+        // CAMBIAR MESA PRINCIPAL
         const formMover = document.getElementById('formMover');
+
         if (formMover) {
+
             const campoMover = document.getElementById('table_id_mover');
             const textoMover = document.getElementById('textoMover');
+
             formMover.querySelectorAll('.mesa:not(:disabled)').forEach(mesa => {
+
                 mesa.addEventListener('click', () => {
-                    formMover.querySelectorAll('.seleccionada').forEach(boton => boton.classList.remove('seleccionada'));
+
+                    formMover.querySelectorAll('.seleccionada').forEach(
+                        boton => boton.classList.remove('seleccionada')
+                    );
+
                     mesa.classList.add('seleccionada');
+
                     campoMover.value = mesa.dataset.mesaId;
-                    textoMover.textContent ='Nueva mesa principal: ' + mesa.dataset.mesaCode;
+
+                    textoMover.textContent =
+                        'Nueva mesa principal: ' + mesa.dataset.mesaCode;
+
                 });
+
             });
             formMover.addEventListener('submit', evento => {
                 if (!campoMover.value) {
                     evento.preventDefault();
                     alert('Debes seleccionar una nueva mesa principal.');
                 }
+
             });
+
         }
         //UNIR MESAS
         const formUnir = document.getElementById('formUnir');
@@ -709,11 +588,14 @@
             const textoUnir = document.getElementById('textoUnir');
             const camposUnir = document.getElementById('camposMesasUnir');
             const seleccionadas = new Map();
-            formUnir.querySelectorAll('.mesa:not(:disabled), .mesa-extra:not(:disabled)').forEach(mesa => {
+            formUnir.querySelectorAll(
+                '.mesa:not(:disabled), .mesa-extra:not(:disabled)'
+            ).forEach(mesa => {
                 mesa.addEventListener('click', () => {
                     const id = mesa.dataset.mesaId;
                     const codigo = mesa.dataset.mesaCode;
                     if (seleccionadas.has(id)) {
+
                         seleccionadas.delete(id);
                         mesa.classList.remove('seleccionada');
                     } else {
@@ -725,7 +607,6 @@
                             ? 'Mesas seleccionadas: ' +
                               Array.from(seleccionadas.values()).join(', ')
                             : 'Todavía no has seleccionado ninguna mesa.';
-
                     camposUnir.innerHTML = '';
                     seleccionadas.forEach((codigo, id) => {
                         const campo = document.createElement('input');
@@ -755,7 +636,7 @@
                     formSeparar.querySelectorAll('.seleccionada').forEach(boton => boton.classList.remove('seleccionada'));
                     mesa.classList.add('seleccionada');
                     campoSeparar.value = mesa.dataset.mesaId;
-                    textoSeparar.textContent = 'Mesa seleccionada para separar: ' + mesa.dataset.mesaCode;
+                    textoSeparar.textContent ='Mesa seleccionada para separar: ' + mesa.dataset.mesaCode;
                 });
             });
             formSeparar.addEventListener('submit', evento => {

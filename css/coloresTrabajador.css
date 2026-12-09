@@ -76,3 +76,13 @@
     border: 1px solid #435846;
     color: #F5F0E8;
 }
+
+.paginaTrabajador .tarjeta hr {
+    border-top-color: #C2D0BE;
+}
+
+.paginaTrabajador .botones button {
+    background-color: #536A56;
+    border: 1px solid #435846;
+    color: #F5F0E8;
+}

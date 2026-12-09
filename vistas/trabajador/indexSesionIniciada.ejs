@@ -5,28 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MesaLista - Trabajador</title>
 
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/generica.css">
     <link rel="stylesheet" href="/tarjeta.css">
-    <link rel="stylesheet" href="/genericaTrabajador.css">
-    <link rel="stylesheet" href="/tarjetaTrabajador.css">
-    <link rel="stylesheet" href="/trabajador.css">
+    <link rel="stylesheet" href="/coloresTrabajador.css">
 </head>
 
 <body class="paginaTrabajador">
-
     <header>
         <nav>
             <div class="marca">
+                <a href="/trabajador">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
                 <h1>MesaLista</h1>
             </div>
-
             <button id="botonMenu">
                 <span></span>
                 <span></span>
                 <span></span>
             </button>
-
             <div class="botones">
                 <a href="/trabajador/miPerfil">
                     <button type="button">Mi perfil</button>
@@ -43,13 +42,13 @@
         </nav>
     </header>
 
-    <main class="trabajadorMain">
-        <section class="trabajadorCentro">
-            <div class="trabajadorTitulo">
+    <main>
+        <section class="centro">
+            <div class="titulo">
                 <h2>Bienvenido al área de trabajadores de MesaLista</h2>
                 <p>¿Qué quieres gestionar?</p>
             </div>
-            <div class="tarjetaTrabajador">
+            <div class="tarjeta">
                 <h2>Consultar reservas</h2>
                 <p>Consulta y gestiona las reservas del restaurante.</p>
                 <div class="botones">
@@ -58,7 +57,8 @@
                     </a>
                 </div>
             </div>
-            <div class="tarjetaTrabajador">
+            <h5> </h5>
+            <div class="tarjeta">
                 <h2>Crear reserva presencial</h2>
                 <p>Registra una nueva reserva realizada en el local.</p>
                 <div class="botones">
@@ -67,7 +67,8 @@
                     </a>
                 </div>
             </div>
-            <div class="tarjetaTrabajador">
+            <h5> </h5>
+            <div class="tarjeta">
                 <h2>Registrar llegada mediante QR</h2>
                 <p>Escanea el código QR de una reserva para registrar su llegada.</p>
                 <div class="botones">
@@ -76,7 +77,8 @@
                     </a>
                 </div>
             </div>
-            <div class="tarjetaTrabajador">
+            <h5> </h5>
+            <div class="tarjeta">
                 <h2>Consultar sala</h2>
                 <p>Comprueba el estado y la distribución de las mesas.</p>
                 <div class="botones">
@@ -85,7 +87,8 @@
                     </a>
                 </div>
             </div>
-            <div class="tarjetaTrabajador">
+            <h5> </h5>
+            <div class="tarjeta">
                 <h2>Solicitudes de grupo</h2>
                 <p>Consulta y gestiona las solicitudes de reservas de grupo.</p>
                 <div class="botones">
@@ -94,7 +97,8 @@
                     </a>
                 </div>
             </div>
-            <div class="tarjetaTrabajador">
+            <h5> </h5>
+            <div class="tarjeta">
                 <h2>Clientes sin reserva</h2>
                 <p>Gestiona la entrada de clientes que acuden sin reserva.</p>
                 <div class="botones">
@@ -103,7 +107,8 @@
                     </a>
                 </div>
             </div>
-            <div class="tarjetaTrabajador">
+            <h5> </h5>
+            <div class="tarjeta">
                 <h2>Mesas bloqueadas</h2>
                 <p>Consulta y gestiona los bloqueos de mesas.</p>
                 <div class="botones">
@@ -111,14 +116,12 @@
                         <button type="button">Acceder</button>
                     </a>
                 </div>
-            </div>
         </section>
     </main>
-
     <footer>
-        <div>
+        <div class="contacto">
             <h3>Contacto</h3>
-            <p>Email: contacto@mesalista.com</p>
+            <p>Correo electrónico: contacto@mesalista.es</p>
             <p>Teléfono: +34 600 000 000</p>
         </div>
         <div>

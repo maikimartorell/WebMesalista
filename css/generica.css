@@ -90,6 +90,21 @@ section{
     font-size: 1rem;               /* AÑADIDO: evita el zoom en iPhone */
 }
 
+/*Para q lo checkbox y radio no ocupen toda la pantalla*/
+.datos input[type="checkbox"],
+.datos input[type="radio"] {
+    width: auto;
+    display: inline-block;
+    margin-right: 0.4rem;
+}
+
+/*Para q en los checkbox y radio se ponga el texto al lado del boton*/
+.datos input[type="radio"] + label,
+.datos input[type="checkbox"] + label {
+    display: inline;
+    margin-bottom: 0;
+}
+
 /* AÑADIDO: centra los botones (arregla el botón de Registrarse) */
 .datos .botones{
     justify-content: center;
