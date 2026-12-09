@@ -1,55 +1,131 @@
 <!DOCTYPE html>
-
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MesaLista - Trabajador</title>
+
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/genericaTrabajador.css">
+    <link rel="stylesheet" href="/tarjetaTrabajador.css">
+    <link rel="stylesheet" href="/trabajador.css">
 </head>
 
-<body>
-    <h1>Bienvenido al área de trabajadores de MesaLista</h1>
-    <p>¿Qué quieres gestionar?</p>
+<body class="paginaTrabajador">
 
-    <a href="/trabajador/reservas">
-        <button type="button">Consultar reservas</button>
-    </a>
+    <header>
+        <nav>
+            <div class="marca">
+                <h1>MesaLista</h1>
+            </div>
 
-    <a href="/trabajador/crearReservaPresencial">
-        <button type="button">Crear reserva presencial</button>
-    </a>
+            <button id="botonMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-    <a href="/trabajador/registrarLlegadaQR">
-        <button type="button">Registrar llegada mediante QR</button>
-    </a>
+            <div class="botones">
+                <a href="/trabajador/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
 
-    <a href="/trabajador/miPerfil">
-        <button type="button">Mi perfil</button>
-    </a>
+                <a href="/trabajador/cerrarLocal">
+                    <button type="button">Cerrar local</button>
+                </a>
 
-    <a href="/trabajador/consultarSala">
-        <button type="button">Consultar sala</button>
-    </a>
+                <form action="/trabajador/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </header>
 
-    <a href="/trabajador/solicitudesGrupo">
-        <button type="button">Solicitudes de grupo</button>
-    </a>
+    <main class="trabajadorMain">
+        <section class="trabajadorCentro">
+            <div class="trabajadorTitulo">
+                <h2>Bienvenido al área de trabajadores de MesaLista</h2>
+                <p>¿Qué quieres gestionar?</p>
+            </div>
+            <div class="tarjetaTrabajador">
+                <h2>Consultar reservas</h2>
+                <p>Consulta y gestiona las reservas del restaurante.</p>
+                <div class="botones">
+                    <a href="/trabajador/reservas">
+                        <button type="button">Acceder</button>
+                    </a>
+                </div>
+            </div>
+            <div class="tarjetaTrabajador">
+                <h2>Crear reserva presencial</h2>
+                <p>Registra una nueva reserva realizada en el local.</p>
+                <div class="botones">
+                    <a href="/trabajador/crearReservaPresencial">
+                        <button type="button">Acceder</button>
+                    </a>
+                </div>
+            </div>
+            <div class="tarjetaTrabajador">
+                <h2>Registrar llegada mediante QR</h2>
+                <p>Escanea el código QR de una reserva para registrar su llegada.</p>
+                <div class="botones">
+                    <a href="/trabajador/registrarLlegadaQR">
+                        <button type="button">Acceder</button>
+                    </a>
+                </div>
+            </div>
+            <div class="tarjetaTrabajador">
+                <h2>Consultar sala</h2>
+                <p>Comprueba el estado y la distribución de las mesas.</p>
+                <div class="botones">
+                    <a href="/trabajador/consultarSala">
+                        <button type="button">Acceder</button>
+                    </a>
+                </div>
+            </div>
+            <div class="tarjetaTrabajador">
+                <h2>Solicitudes de grupo</h2>
+                <p>Consulta y gestiona las solicitudes de reservas de grupo.</p>
+                <div class="botones">
+                    <a href="/trabajador/solicitudesGrupo">
+                        <button type="button">Acceder</button>
+                    </a>
+                </div>
+            </div>
+            <div class="tarjetaTrabajador">
+                <h2>Clientes sin reserva</h2>
+                <p>Gestiona la entrada de clientes que acuden sin reserva.</p>
+                <div class="botones">
+                    <a href="/trabajador/sentarClientes">
+                        <button type="button">Acceder</button>
+                    </a>
+                </div>
+            </div>
+            <div class="tarjetaTrabajador">
+                <h2>Mesas bloqueadas</h2>
+                <p>Consulta y gestiona los bloqueos de mesas.</p>
+                <div class="botones">
+                    <a href="/trabajador/bloqueos">
+                        <button type="button">Acceder</button>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
 
-    <a href="/trabajador/sentarClientes">
-        <button type="button">Clientes sin reserva</button>
-    </a>
-
-    <a href="/trabajador/bloqueos">
-        <button type="button">Mesas bloqueadas</button>
-    </a>
-
-    <a href="/trabajador/cerrarLocal">
-        <button type="button">Cerrar local</button>
-    </a>
-
-    <form action="/trabajador/cerrarSesion" method="POST">
-        <button type="submit">Cerrar sesión</button>
-    </form>
+    <footer>
+        <div>
+            <h3>Contacto</h3>
+            <p>Email: contacto@mesalista.com</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
 
 </body>
 </html>
