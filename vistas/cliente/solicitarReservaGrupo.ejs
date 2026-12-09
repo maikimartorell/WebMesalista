@@ -4,75 +4,147 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Solicitar reserva de grupo</title>
+    <title>Solicitar reserva de grupo - MesaLista</title>
+    <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
 </head>
 
 <body>
-    <h1>Solicitar reserva de grupo</h1>
+    <header>
+        <nav>
+            <div class="marca">
+                <a href="/">
+                    <img src="/imagenes/logoMesaLista.svg" alt="Logo MesaLista">
+                </a>
+                <h1>MesaLista</h1>
+            </div>
 
-    <!-- MENSAJE DE CONFIRMACIÓN -->
-    <% if (typeof mensaje !== 'undefined') { %>
-        <h2><%= mensaje %></h2>
-        <p>Recuerda que la solicitud debe ser revisada por el restaurante.</p>
-        <a href="/">Volver al inicio</a>
-    <% } else { %>
-        <!-- FORMULARIO PARA CONSULTAR LOS HORARIOS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
-        <!-- FORMULARIO PARA CONSULTAR LOS HORARIOS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
-        <h2>1. Selecciona una fecha</h2>
-        <form action="/consultarHorariosGrupo" method="POST">
-            <label for="fecha">Fecha:</label>
-            <input type="date" id="fecha" name="fecha" value="<%= fecha %>" min="<%= configuracion.today %>" required>
-            <button type="submit">Consultar horarios</button>
-        </form>
+            <button id="botonMenu" type="button">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-        <!-- FORMULARIO PARA SOLICITAR LA RESERVA!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
-        <!-- FORMULARIO PARA SOLICITAR LA RESERVA!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
-        <% if (typeof horarios !== 'undefined') { %>
-            <h2>2. Completa los datos de la solicitud</h2>
+            <div class="botones">
+                <a href="/reservar">
+                    <button type="button">Reservar</button>
+                </a>
 
-            <% if (horarios.length > 0) { %>
-                <form action="/solicitarReservaGrupo" method="POST">
-                    <!-- CONSERVAR LA FECHA SELECCIONADA -->
-                    <input type="hidden" name="fecha" value="<%= fecha %>">
+                <a href="/misReservas">
+                    <button type="button">Mis reservas</button>
+                </a>
 
-                    <!-- SELECCIONAR HORA -->
-                    <label for="hora">Hora:</label>
-                    <select id="hora" name="hora" required>
-                        <option value="">Selecciona una hora</option>
-                        <% horarios.forEach(hora => { %>
-                            <option value="<%= hora %>"> <%= hora %> </option>
-                        <% }); %>
-                    </select>
+                <a href="/miPerfil">
+                    <button type="button">Mi perfil</button>
+                </a>
 
-                    <!-- NUMERO DE COMENSALES -->
-                    <label for="comensales">Número de comensales:</label>
-                    <input type="number" id="comensales" name="comensales" min="<%= configuracion.max_party + 1 %>" max="<%= configuracion.max_group_party %>" required>
-                    <p>
-                        Las solicitudes de grupo son para más de
-                        <%= configuracion.max_party %> personas y hasta
-                        <%= configuracion.max_group_party %>.
-                    </p>
-                    <!-- NOTA ADICIONAL -->
-                    <label for="note">Notas adicionales:</label>
-                    <textarea id="note" name="note" maxlength="200" placeholder="Indica alergias, intolerancias o cualquier otra necesidad..."></textarea>
+                <a href="/solicitarReservaGrupo">
+                    <button type="button">Reserva de grupo</button>
+                </a>
 
-                    <!-- CONSENTIMIENTO -->
-                    <div>
-                        <input type="checkbox" id="consent" name="consent" value="true">
-                        <label for="consent">
-                            Acepto el tratamiento de la información adicional que he indicado.
-                        </label>
-                    </div>
-                    <button type="submit">Enviar solicitud</button>
+                <a href="/misSolicitudesGrupo">
+                    <button type="button">Mis solicitudes</button>
+                </a>
+
+                <a href="/vincularReserva">
+                    <button type="button">Vincular reserva</button>
+                </a>
+
+                <form action="/cerrarSesion" method="POST">
+                    <button type="submit">Cerrar sesión</button>
                 </form>
+            </div>
+        </nav>
+    </header>
+
+    
+<main>
+    <section class="centro">
+        <div class="titulo">
+            <h1>Solicitar reserva de grupo</h1>
+        </div>
+        <div class="tarjeta">
+            <% if (typeof mensaje !== 'undefined') { %>
+                <h2 class="bienvenida"><%= mensaje %></h2>
+                <p>Recuerda que la solicitud debe ser revisada por el restaurante.</p>
             <% } else { %>
-                <p>No hay horarios disponibles para la fecha seleccionada.</p>
+                <h2>1. Selecciona una fecha</h2>
+                <form action="/consultarHorariosGrupo" method="POST">
+                    <label for="fecha">Fecha:</label>
+                    <input type="date" id="fecha" name="fecha" value="<%= fecha %>" min="<%= configuracion.today %>" required>
+                    <div class="botones">
+                        <button type="submit">Consultar horarios</button>
+                    </div>
+                </form>
+                <% if (typeof horarios !== 'undefined') { %>
+                    <hr>
+                    <h2>2. Completa los datos de la solicitud</h2>
+                    <% if (horarios.length > 0) { %>
+                        <form action="/solicitarReservaGrupo" method="POST">
+                            <input type="hidden" name="fecha" value="<%= fecha %>">
+                            <label for="hora">Hora:</label>
+                            <select id="hora" name="hora" required>
+                                <option value="">Selecciona una hora</option>
+                                <% horarios.forEach(hora => { %>
+                                    <option value="<%= hora %>"><%= hora %></option>
+                                <% }); %>
+                            </select>
+                            <label for="comensales">Número de comensales:</label>
+                            <input type="number" id="comensales" name="comensales" min="<%= configuracion.max_party + 1 %>" max="<%= configuracion.max_group_party %>" required>
+                            <p>
+                                Las solicitudes de grupo son para más de
+                                <%= configuracion.max_party %> personas y hasta
+                                <%= configuracion.max_group_party %>.
+                            </p>
+                            <label for="note">Notas adicionales:</label>
+                            <textarea id="note" name="note" maxlength="200" placeholder="Indica alergias, intolerancias o cualquier otra necesidad..."></textarea>
+                            <div>
+                                <input type="checkbox" id="consent" name="consent" value="true">
+                                <label for="consent">
+                                    Acepto el tratamiento de la información adicional que he indicado.
+                                </label>
+                            </div>
+                            <div class="botones">
+                                <button type="submit">Enviar solicitud</button>
+                            </div>
+                        </form>
+                    <% } else { %>
+                        <p>No hay horarios disponibles para la fecha seleccionada.</p>
+                    <% } %>
+                <% } %>
             <% } %>
-        <% } %>
-    <% } %>
-    <a href="/">Volver al inicio</a>
+            <div class="botones">
+                <a href="/">
+                    <button type="button">Volver al inicio</button>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+
+    <footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>Correo electrónico: contacto@mesalista.es</p>
+            <p>Teléfono: +34 600 000 000</p>
+        </div>
+
+        <div class="botones">
+            <a href="/trabajador">
+                <button type="button">Acceso para trabajadores y admin</button>
+            </a>
+        </div>
+
+        <div>
+            <p>© 2026 MesaLista. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="/src/cliente/index.js"></script>
     <script>
-        // COMPROBAR EL CONSENTIMIENTO SI SE HA ESCRITO UNA NOTA
+        //COMPROBAR EL CONSENTIMIENTO SI SE HA ESCRITO UNA NOTA
         const formulario = document.querySelector('form[action="/solicitarReservaGrupo"]');
 
         if (formulario) {
@@ -88,4 +160,5 @@
         }
     </script>
 </body>
+
 </html>
