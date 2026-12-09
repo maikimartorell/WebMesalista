@@ -5,8 +5,8 @@ max-width: 600px;
 .tarjeta{
     width: 100%;
     box-sizing: border-box;
-    background-color: #F2DDD3;   /* CAMBIO: antes #EDE4D6. Tono melocotón anaranjado */
-    border: 1px solid #E3B9AB;   /* CAMBIO: antes #D9CBB6 */
+    background-color: #F2DDD3;   
+    border: 1px solid #E3B9AB;   
     border-radius: 1.5rem;
     padding: 2rem 1.5rem;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
@@ -23,11 +23,11 @@ max-width: 600px;
     margin: 0 0 1rem;
 }
 
-.perfilDatos{
+.info{
     margin-bottom: 1.5rem;
 }
 
-.perfilDatos p{
+.info p{
     margin: 0.5rem 0;
     overflow-wrap: anywhere;
 }
@@ -91,3 +91,5 @@ max-width: 600px;
         width: 100%;
     }
 }
+
+*/

@@ -7,6 +7,8 @@
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="/tarjeta.css">
+    <link rel="stylesheet" href="/reservas.css">
 </head>
 <body>
     <header>
@@ -55,12 +57,13 @@
             </div>
         </nav>
     </header>
+
     <main>
-        <section>
+        <section class="centro">
             <div class="titulo">
                 <h1>Mis reservas</h1>
             </div>
-            <div class="datos">
+            <div class="tarjeta">
                 <% if (mensaje) { %>
                     <% if (tipoMensaje === 'exito') { %>
                         <p role="status"> <strong><%= mensaje %></strong> </p>
@@ -73,12 +76,14 @@
                 <% } %>
                     <% if (reservas.length > 0) { %>
                     <% reservas.forEach(reserva => { %>
-                        <div>
-                            <h2>Reserva</h2>
-                            <p>Fecha: <%= reserva.date %></p>
-                            <p>Hora: <%= reserva.time %></p>
-                            <p>Comensales: <%= reserva.party %></p>
-                            <p>Estado:
+                        <div class="reserva">
+                        <div class="info">
+                            <div class="infoTexto">
+                            <h2>Reserva #<%= reserva.id %></h2>
+                            <p><strong>Fecha: </strong><%= reserva.date %></p>
+                            <p><strong>Hora: </strong> <%= reserva.time %></p>
+                            <p><strong>Comensales: </strong> <%= reserva.party %></p>
+                            <p><strong>Estado: </strong>
                                 <% if (reserva.status === 'confirmed') { %>
                                     Confirmada
                                 <% } else if (reserva.status === 'pending_payment') { %>
@@ -106,7 +111,8 @@
                                     <% }); %>
                                 </ul>
                             <% } %>
-
+                            </div>
+                            <div class="qr">
                             <% if (reserva.note) { %>
                                 <p>Nota: <%= reserva.note %></p>
                             <% } %>
@@ -114,21 +120,23 @@
                                 <h3>Código QR</h3>
                                 <img src="<%= reserva.qrImagen %>" alt="Código QR de la reserva">
                             <% } else { %>
-                                <p>El QR todavía no está disponible.</p>
+                                <p>El QR no está disponible.</p>
                             <% } %>
+                            </div>
                         </div>
                         <% if (reserva.status === 'confirmed') { %>
                             <div class="botones">
-                                <form action="/cancelarReserva" method="POST">
-                                            <input type="hidden" name="id" value="<%= reserva.id %>">
-                                            <button type="submit">Cancelar</button>
-                                </form>
                                 <% if (reserva.modifiable && !reserva.group) { %>
                                     <form action="/modificarReserva/<%= reserva.id %>" method="GET">
                                             <button type="submit">Modificar</button>
                                     </form>
                                 <% } %>
+                                <form action="/cancelarReserva" method="POST">
+                                            <input type="hidden" name="id" value="<%= reserva.id %>">
+                                            <button type="submit">Cancelar</button>
+                                </form>
                             </div>
+                        
                             <% if (reserva.group) { %>
                                 <p>Para modificar esta reserva de grupo, contacta con el restaurante.</p>
                             <% } %>
@@ -138,12 +146,12 @@
                                 <p>Pago pendiente. Visita "Mis solicitudes de grupo" para efectuar el pago.</p>
                             <% } %>
                         <% } %>
-                        <hr>
-                        <hr>
+                        </div>
                     <% }); %>
                 <% } else { %>
                     <p>Todavía no tienes ninguna reserva.</p>
                 <% } %>
+            </div>
         </section>
     </main>
 
