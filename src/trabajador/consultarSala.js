@@ -1,5 +1,5 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CONSULTAR LAS MESAS DISPONIBLES EN LA SALA ACTUALMENTE
-async function consultarSala(token) {
+async function consultarSala(token, ip) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
     //CABECERAS DE LA PETICIÓN
@@ -26,7 +26,6 @@ async function consultarSala(token) {
         error.code = resultado.error?.code;
         throw error;
     }
-    
     //DEVOLVER LOS DATOS DE LA SALA
     return resultado;
 }

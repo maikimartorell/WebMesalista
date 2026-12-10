@@ -3,10 +3,8 @@
 
 //ESTA CLASE PERMITE PODER VINCULAR UNA RESERVA REALIZADA POR TELEFONO O PRESENCIALMENTE A TU CUENTA A TRAVES DE UN CODIGO (QUE DARA EL RESTAURANTE) Y EL TELEFONO
 async function vincularReserva(token, datos) {
-
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
-
     //ENVIAR PETICIÓN POST PARA VINCULAR LA RESERVA
     const respuesta = await fetch(
         `${API_URL}/api/v1/reservations/link`,

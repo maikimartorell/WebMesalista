@@ -1,5 +1,5 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA VER LA INFORMACION DE SU PERFIL
-async function consultarMiPerfil(token) {
+async function consultarMiPerfil(token,ip) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
     //CABECERAS DE LA PETICIÓN
