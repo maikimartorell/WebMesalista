@@ -4,9 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modificar reserva</title>
+    <title>Modificar reserva - MesaLista</title>
+
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/generica.css">
 </head>
 
 <body>
@@ -56,60 +58,63 @@
             </div>
         </nav>
     </header>
+
     <main>
         <section>
-        <h1>Modificar reserva</h1>
-
-        <form action="/modificarReserva/<%= reserva.id %>" method="POST">
-
-            <!-- FECHA -->
-            <label for="fecha">Fecha:</label>
-            <input type="date" id="fecha" name="fecha"
-                value="<%= reserva.date %>" required>
-
-            <!-- HORA -->
-            <label for="hora">Hora:</label>
-            <input type="time" id="hora" name="hora"
-                value="<%= reserva.time %>" required>
-
-            <!-- NUMERO DE COMENSALES -->
-            <label for="comensales">Número de comensales:</label>
-            <input type="number" id="comensales" name="comensales"
-                value="<%= reserva.party %>" min="1" required>
-
-            <!-- CONSENTIMIENTO -->
-            <h3>Preferencias de menú</h3>
-
-            <!-- OPCIONES DE MENU -->
-            <% configuracion.menu_options.forEach(opcion => { %>
-                <div>
+            <div class="titulo">
+                <h1>Modificar reserva</h1>
+            </div>
+            <div class="datos">
+                <form action="/modificarReserva/<%= reserva.id %>" method="POST">
+                    <label for="fecha">Fecha:</label>
+                    <br>
+                    <input type="date" id="fecha" name="fecha" value="<%= reserva.date %>" required>
+                    <br><br>
+                    <label for="hora">Hora:</label>
+                    <br>
+                    <input type="time" id="hora" name="hora" value="<%= reserva.time %>" required>
+                    <br><br>
+                    <label for="comensales">Número de comensales:</label>
+                    <br>
+                    <input type="number" id="comensales" name="comensales" value="<%= reserva.party %>" min="1" required>
+                    <br><br>
+                    <h3>Preferencias de menú</h3>
+                    <% configuracion.menu_options.forEach(opcion => { %>
+                        <label>
+                            <input type="checkbox" name="menu_options"
+                                value="<%= opcion.id %>"
+                                class="opcion-menu"
+                                <%= reserva.menu_options &&
+                                    reserva.menu_options.some(id =>
+                                        Number(id) === Number(opcion.id)
+                                    ) ? 'checked' : '' %>>
+                            <%= opcion.name %>
+                        </label>
+                        <br>
+                    <% }); %>
+                    <br>
+                    <label for="nota">Nota adicional:</label>
+                    <br>
+                    <textarea id="nota" name="note" maxlength="200" rows="3" class="nota-reserva"><%= reserva.note || '' %></textarea>
+                    <br><br>
                     <label>
-                        <input type="checkbox" name="menu_options"
-                            value="<%= opcion.id %>"
-                            class="opcion-menu"
-                            <%= reserva.menu_options &&
-                                reserva.menu_options.some(id =>
-                                    Number(id) === Number(opcion.id)
-                                ) ? 'checked' : '' %>>
-                        <%= opcion.name %>
+                        <input type="checkbox" name="consent" value="true" class="consentimiento"
+                            <%= reserva.consent === true || (reserva.menu_options && reserva.menu_options.length > 0) || reserva.note ? 'checked' : '' %>>
+                        Acepto guardar mis preferencias de menú y notas.
                     </label>
-                </div>
-            <% }); %>
+                    <br><br>
+                    <div class="botones">
+                        <button type="submit">Guardar cambios</button>
+                        <a href="/misReservas">
+                            <button type="button">Volver a mis reservas</button>
+                        </a>
+                    </div>
 
-            <!-- NOTA -->
-            <label for="nota">Nota adicional:</label>
-            <textarea id="nota" name="note" maxlength="200" class="nota-reserva"><%= reserva.note || '' %></textarea>
-            <br>
-            <label>
-                <input type="checkbox" name="consent" value="true" class="consentimiento" <%= reserva.consent === true || (reserva.menu_options && reserva.menu_options.length > 0) || reserva.note ? 'checked' : '' %>>
-                Acepto guardar mis preferencias de menú y notas.
-            </label>
-            <br>
-            <button type="submit">Guardar cambios</button>
-        </form>
-        <a href="/misReservas">Volver a mis reservas</a>
+                </form>
+            </div>
         </section>
     </main>
+
     <footer>
         <div class="contacto">
             <h3>Contacto</h3>
@@ -128,6 +133,8 @@
         </div>
     </footer>
 
+    <script src="/src/cliente/index.js"></script>
+
     <!-- VALIDAR CONSENTIMIENTO -->
     <script>
         document.querySelector('form').addEventListener('submit', function(event) {
@@ -143,5 +150,6 @@
             }
         });
     </script>
+
 </body>
 </html>
