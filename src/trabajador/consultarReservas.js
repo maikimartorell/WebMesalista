@@ -1,5 +1,5 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CERRAR SESIÓN
-async function consultarReservas(token, fecha, busqueda) {
+async function consultarReservas(token, fecha, busqueda,ip) {
     // DIRECCION DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
     // CONSTRUIR LOS PARAMETROS DE LA CONSULTA
