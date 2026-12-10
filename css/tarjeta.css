@@ -40,32 +40,10 @@ max-width: 600px;
     font-size: 1rem;
 }
 
-/*.eliminarCuenta{
-    margin-top: 2rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid #E2BC98;   /* CAMBIO: antes #D9CBB6 */
-
-/*.eliminarCuenta label{
-    display: block;
-    margin-bottom: 0.5rem;
-}*/
-
-/*.eliminarCuenta input{
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    border-radius: 1rem;
-    border: 1px solid #A83F36;
-    padding: 0.65rem 1rem;
-    font-family: inherit;
-    font-size: 1rem;
-    margin-bottom: 1rem;
-}*/
-
 .datos{
     margin-top: 2rem;
     padding-top: 1.5rem;
-    border-top: 1px solid #E3B9AB;   /* CAMBIO: antes #D9CBB6 */
+    border-top: 1px solid #E3B9AB; 
 }
 
 .datos input{
@@ -73,7 +51,6 @@ max-width: 600px;
     width: 80%;
 }
 
-/* AÑADIDO */
 .datos a,
 .datos label{
     width: 80%;
