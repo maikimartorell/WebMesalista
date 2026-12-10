@@ -40,7 +40,7 @@
 .paginaTrabajador .tarjeta {
     background-color: #E1E8DD;
     border: 1px solid #C2D0BE;
-    color: #354A38;
+    color: #354A38 !important;
 }
 
 /* CAMPOS DE FORMULARIO */
@@ -50,6 +50,9 @@
     background-color: #F0F1E9;
     border: 1px solid #A8B9A5;
     color: #354A38;
+}
+.datos{
+    border-top: 1px solid #C2D0BE; 
 }
 
 /* BOTONES DE FORMULARIOS Y TARJETAS */
