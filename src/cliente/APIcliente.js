@@ -155,7 +155,7 @@ router.post('/cerrarSesion', async (req, res) => {
     const token = req.session.token;
     try {
         //CERRAR LA SESIÓN EN LA API DE AZURE
-        await cerrarSesion(token);
+        await cerrarSesion(token,req.ip);
     } catch (error) {
     //EL FINALLY ES PARA QUE AUNQUE VAYA MAL EL CIERRE DE SESION EN AZURE, POR LO MENOS QUE CIERRE SESION EN EL ORDENADOR LOCAL
     } finally {
@@ -384,7 +384,7 @@ router.post('/eliminarCuenta', async (req, res) => {
 router.get('/reservar', async (req, res) => {
     try {
         //CONSULTAR LA CONFIGURACION DEL RESTAURANTE, AQUI OBTENEMOS LOS PARAMETROS DE NUMERO MAXIMO DE COMENSALES, PRECIO DE RESERVA...
-        const configuracion = await obtenerConfiguracion();
+        const configuracion = await obtenerConfiguracion(req.ip);
 
         //MOSTRAR EL FORMULARIO DE RESERVA
         res.render('cliente/reservar', {
@@ -413,7 +413,7 @@ router.post('/reservar', async (req, res) => {
         const resultado = await consultarDisponibilidad(fecha, comensales);
 
         //CONSULTAR LA CONFIGURACION DEL RESTAURANTE
-        const configuracion = await obtenerConfiguracion();
+        const configuracion = await obtenerConfiguracion(req.ip);
 
         //MOSTRAR LOS HORARIOS DISPONIBLES
         res.render('cliente/reservar', {
@@ -573,7 +573,7 @@ router.get('/misReservas', async (req, res) => {
         //CONSULTAR LAS RESERVAS EN AZURE
         const resultado = await obtenerMisReservas(req.session.token);
         //OBTENEMOS LA CONFIGURACION DE LA WEB
-        const configuracion = await obtenerConfiguracion();
+        const configuracion = await obtenerConfiguracion(req.ip);
         //GENERAR LAS IMAGENES QR DE LAS RESERVAS
         const reservas = await Promise.all(
             (resultado.reservations || []).map(async reserva => {
@@ -636,7 +636,7 @@ router.get('/modificarReserva/:id', async (req, res) => {
             return res.status(404).send('No se ha encontrado la reserva.');
         }
         //OBTENER LA CONFIGURACION DE LA WEB
-        const configuracion = await obtenerConfiguracion();
+        const configuracion = await obtenerConfiguracion(req.ip);
         // MOSTRAR EL FORMULARIO CON LOS DATOS ACTUALES
         res.render('cliente/modificarReserva', {
             reserva: reserva,
@@ -739,7 +739,7 @@ router.post('/consultarHorariosGrupo', async (req, res) => {
         //CONSULTAR LOS HORARIOS DE GRUPO EN LA API
         const resultado = await consultarHorariosGrupo(fecha);
         //CONSULTAR LA CONFIGURACIÓN DEL RESTAURANTE
-        const configuracion = await obtenerConfiguracion();
+        const configuracion = await obtenerConfiguracion(req.ip);
         // MOSTRAR LOS HORARIOS DISPONIBLES
         res.render('cliente/solicitarReservaGrupo', {
             fecha,
@@ -763,7 +763,7 @@ router.get('/solicitarReservaGrupo', async (req, res) => {
     }
     try {
         //CONSULTAR LA CONFIGURACIÓN DEL RESTAURANTE
-        const configuracion = await obtenerConfiguracion();
+        const configuracion = await obtenerConfiguracion(req.ip);
         //MOSTRAR EL FORMULARIO DE SOLICITUD DE GRUPO
         res.render('cliente/solicitarReservaGrupo', {
             fecha: '',
@@ -806,7 +806,7 @@ router.post('/solicitarReservaGrupo', async (req, res) => {
         //ENVIAR LA SOLICITUD A LA API
         await solicitarReservaGrupo(req.session.token, datos);
         //CONSULTAR LA CONFIGURACIÓN DEL RESTAURANTE
-        const configuracion = await obtenerConfiguracion();
+        const configuracion = await obtenerConfiguracion(req.ip);
         //MOSTRAR MENSAJE DE CONFIRMACIÓN
         res.render('cliente/solicitarReservaGrupo', {
             configuracion,

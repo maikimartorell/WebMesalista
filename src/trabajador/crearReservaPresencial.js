@@ -2,15 +2,20 @@
 async function crearReservaPresencial(token, datos) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
-    //ENVIAR PETICIÓN POST PARA CREAR LA RESERVA PRESENCIAL
+    
+    //CABECERAS DE LA PETICIÓN
+    const cabeceras = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        'X-Forwarded-For': ip
+    };
+
+    //ENVIAR PETICIÓN POST
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/reservations`,
         {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
+            headers: cabeceras,
             body: JSON.stringify(datos)
         }
     );

@@ -2,14 +2,17 @@
 async function consultarMiPerfil(token) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
+    //CABECERAS DE LA PETICIÓN
+    const cabeceras = {
+        'Authorization': `Bearer ${token}`,
+        'X-Forwarded-For': ip
+    };
     //CONSULTAR LOS DATOS DEL USUARIO DEL PANEL
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/me`,
         {
             method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
+            headers: cabeceras
         }
     );
     //LEER LA RESPUESTA DE LA API

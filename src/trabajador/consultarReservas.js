@@ -14,14 +14,19 @@ async function consultarReservas(token, fecha, busqueda) {
     if (busqueda) {
         parametros.append('q', busqueda);
     }
-    // ENVIAR PETICION GET PARA CONSULTAR LAS RESERVAS
+
+    //CABECERAS DE LA PETICIÓN
+    const cabeceras = {
+        'Authorization': `Bearer ${token}`,
+        'X-Forwarded-For': ip
+    };
+
+    //ENVIAR PETICION GET PARA CONSULTAR LAS RESERVAS
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/reservations?${parametros.toString()}`,
         {
             method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
+            headers: cabeceras
         }
     );
     // LEER LA RESPUESTA DE LA API

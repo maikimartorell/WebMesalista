@@ -147,7 +147,7 @@ router.post('/cerrarSesion', comprobarSesion, async (req, res) => {
     const token = req.session.panelToken;
     try {
         //CERRAR LA SESION EN LA API
-        await cerrarSesion(token);
+        await cerrarSesion(token,req.ip);
     } catch (error) {
         //MOSTRAR EL ERROR EN CONSOLA SI NO SE HA PODIDO CERRAR EN LA API
         console.error('Error al cerrar sesión en la API:', error.message);
@@ -172,9 +172,7 @@ router.post('/cerrarSesion', comprobarSesion, async (req, res) => {
 router.get('/miPerfil', comprobarSesion, async (req, res) => {
     try {
         //CONSULTAR LOS DATOS DEL USUARIO MEDIANTE LA API
-        const resultado = await consultarMiPerfil(
-            req.session.panelToken
-        );
+        const resultado = await consultarMiPerfil(req.session.panelToken,req.ip);
         //MOSTRAR LOS DATOS DEL USUARIO
         res.render('trabajador/miPerfil', {
             usuario: resultado.user,
@@ -209,8 +207,8 @@ router.get('/reservas', comprobarSesion, async (req, res) => {
         //RECUPERAR EL TOKEN DEL PANEL
         const token = req.session.panelToken;
         //CONSULTAR LAS RESERVAS MEDIANTE LA API
-        const resultado = await consultarReservas(token, fecha, busqueda);
-        const configuracion = await obtenerConfiguracion();
+        const resultado = await consultarReservas(token, fecha, busqueda,req.ip);
+        const configuracion = await obtenerConfiguracion(req.ip);
         //MOSTRAR LAS RESERVAS
         res.render('trabajador/consultarReservas', {
             reservas: resultado.reservations,
@@ -247,10 +245,7 @@ router.get('/reservas/:id/ticket', comprobarSesion, async (req, res) => {
     const idReserva = req.params.id;
     try {
         //CONSULTAR EL TICKET MEDIANTE LA API
-        const resultado = await consultarTicketReserva(
-            req.session.panelToken,
-            idReserva
-        );
+        const resultado = await consultarTicketReserva(req.session.panelToken, idReserva, req.ip);
         //RECUPERAR EL TICKET DE LA RESPUESTA
         const ticket = resultado.ticket || resultado;
         //GENERAR LA IMAGEN QR
@@ -288,7 +283,7 @@ router.get('/reservas/:id/ticket', comprobarSesion, async (req, res) => {
 router.get('/crearReservaPresencial', comprobarSesion, async (req, res) => {
     try {
         // CONSULTAR LA CONFIGURACION DEL RESTAURANTE
-        const configuracion = await obtenerConfiguracion();
+        const configuracion = await obtenerConfiguracion(req.ip);
         // MOSTRAR EL FORMULARIO
         res.render('trabajador/crearReservaPresencial', {
             configuracion,
@@ -315,7 +310,7 @@ router.get('/consultarDisponibilidadMesas', comprobarSesion, async (req, res) =>
     const comensales = req.query.party;
     try {
         //CONSULTAR LA CONFIGURACION DEL RESTAURANTE
-        const configuracion = await obtenerConfiguracion();
+        const configuracion = await obtenerConfiguracion(req.ip);
         //COMPROBAR QUE SE HAN INTRODUCIDO LOS DATOS
         if (!fecha || !comensales) {
             return res.render('trabajador/crearReservaPresencial', {
@@ -327,11 +322,7 @@ router.get('/consultarDisponibilidadMesas', comprobarSesion, async (req, res) =>
             });
         }
         //CONSULTAR LA DISPONIBILIDAD EN LA API
-        const resultado = await consultarDisponibilidadMesas(
-            req.session.panelToken,
-            fecha,
-            comensales
-        );
+        const resultado = await consultarDisponibilidadMesas(req.session.panelToken, fecha, comensales, req.ip);
         //MOSTRAR LOS HORARIOS DISPONIBLES
         res.render('trabajador/crearReservaPresencial', {
             configuracion,
@@ -351,7 +342,7 @@ router.get('/consultarDisponibilidadMesas', comprobarSesion, async (req, res) =>
         // MOSTRAR EL FORMULARIO CON EL ERROR
         let configuracion = null;
         try {
-            configuracion = await obtenerConfiguracion();
+            configuracion = await obtenerConfiguracion(req.ip);
         } catch (errorConfiguracion) {
             console.error('Error al recuperar la configuración:', errorConfiguracion);
         }
@@ -389,10 +380,7 @@ router.post('/crearReservaPresencial', comprobarSesion, async (req, res) => {
     }
     try {
         //ENVIAR LOS DATOS A LA API PARA CREAR LA RESERVA
-        const resultado = await crearReservaPresencial(
-            req.session.panelToken,
-            datos
-        );
+        const resultado = await crearReservaPresencial(req.session.panelToken, datos, req.ip);
         //GENERAR LA IMAGEN QR A PARTIR DEL CONTENIDO DEVUELTO POR LA API
         const qrImagen = await QRCode.toDataURL(resultado.ticket.qr);
 
@@ -414,7 +402,7 @@ router.post('/crearReservaPresencial', comprobarSesion, async (req, res) => {
         //RECUPERAR LA CONFIGURACION PARA VOLVER A MOSTRAR EL FORMULARIO
         let configuracion = null;
         try {
-            configuracion = await obtenerConfiguracion();
+            configuracion = await obtenerConfiguracion(req.ip);
         } catch (errorConfiguracion) {
             console.error('Error al recuperar la configuración:', errorConfiguracion);
         }
@@ -491,7 +479,7 @@ router.post('/registrarLlegadaQR/confirmar', comprobarSesion, async (req, res) =
 router.get('/consultarSala', comprobarSesion, async (req, res) => {
     try {
         // CONSULTAR LOS DATOS DE LA SALA MEDIANTE LA API
-        const resultado = await consultarSala(req.session.panelToken);
+        const resultado = await consultarSala(req.session.panelToken,req.ip);
         //MOSTRAR LA INFORMACION DE LA SALA
         res.render('trabajador/consultarSala', {
             sala: resultado,
@@ -567,9 +555,7 @@ router.get('/solicitudesGrupo/:id/mesas', comprobarSesion, async (req, res) => {
             idSolicitud
         );
         //CONSULTAR LA DISTRIBUCION FISICA DE LA SALA
-        const resultadoSala = await consultarSala(
-            req.session.panelToken
-        );
+        const resultadoSala = await consultarSala(req.session.panelToken,req.ip);
         //COMBINAR LA INFORMACION DE LAS DOS CONSULTAS
         const mesas = resultadoSala.tables.map(mesaSala => {
             const disponibilidad = resultado.tables.find(
@@ -805,8 +791,8 @@ router.get('/reservas/:id/modificarMesas', comprobarSesion, async (req, res) => 
             return res.status(400).send('Fecha de reserva no indicada');
         }
         const [resultado, sala, resultadoMesas] = await Promise.all([
-            consultarReservas(req.session.panelToken, fecha),
-            consultarSala(req.session.panelToken),
+            consultarReservas(req.session.panelToken, fecha,req.ip),
+            consultarSala(req.session.panelToken,req.ip),
             consultarMesasLibresReserva(req.session.panelToken, idReserva)
         ]);
         const reserva = resultado.reservations.find(
@@ -1022,7 +1008,7 @@ router.get('/consultarMesasLibresAhora', comprobarSesion, async (req, res) => {
         //Consultar las mesas disponibles para ese número de comensales
         const resultado = await consultarMesasLibresAhora(req.session.panelToken, comensales);
         //Consultar el plano completo de la sala
-        const sala = await consultarSala(req.session.panelToken);
+        const sala = await consultarSala(req.session.panelToken,req.ip);
         res.render('trabajador/consultarMesasLibresAhora', {
             mesas: resultado.tables,
             sala,
@@ -1135,7 +1121,7 @@ router.get('/bloqueos', comprobarSesion, async (req, res) => {
         const hora = req.query.time || null;
         const [resultado, sala] = await Promise.all([
             consultarBloqueos(req.session.panelToken, fecha),
-            consultarSala(req.session.panelToken)
+            consultarSala(req.session.panelToken,req.ip)
         ]);
         res.render('trabajador/consultarBloqueos', {
             bloqueos: resultado.holds,

@@ -4,14 +4,17 @@ async function consultarTicketReserva(token, idReserva) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
 
+    //CABECERAS DE LA PETICIÓN
+    const cabeceras = {
+        'Authorization': `Bearer ${token}`,
+        'X-Forwarded-For': ip
+    };
     //CONSULTAR EL TICKET DE LA RESERVA
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/reservations/${idReserva}/ticket`,
         {
             method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
+            headers: cabeceras
         }
     );
     //LEER LA RESPUESTA DE LA API

@@ -2,10 +2,14 @@
 //FUNCION obtenerConfiguracion QUE UTILIZARÁ SERVIDOR.JS
 async function obtenerConfiguracion() {
     const API_URL = process.env.API_URL;
+    const cabeceras = {
+        'X-Forwarded-For': ip
+    };
     const respuesta = await fetch(
         `${API_URL}/api/v1/config`,
         {
-            method: 'GET'
+            method: 'GET',
+            headers: cabeceras
         }
     );
     const resultado = await respuesta.json();
