@@ -105,26 +105,34 @@ router.get('/iniciarSesion', (req, res) => {
 });
 
 router.post('/iniciarSesion', async (req, res) => {
-    // RECOGER LAS CREDENCIALES DEL FORMULARIO
+    //RECOGER LAS CREDENCIALES DEL FORMULARIO
     const datos = {
         email: req.body.email,
         password: req.body.password
     };
     try {
-        //INICIAR SESION MEDIANTE LA API
-        const resultado = await iniciarSesion(datos,req.ip);
+        // INICIAR SESION MEDIANTE LA API
+        const resultado = await iniciarSesion(datos, req.ip);
         //GUARDAR EL TOKEN Y LOS DATOS DEL USUARIO EN LA SESION
         req.session.panelToken = resultado.session.token;
         req.session.panelUser = resultado.user;
-        //VOLVER A LA PAGINA PRINCIPAL DEL TRABAJADOR
-        if (resultado.user.role === 'admin') {
-            res.redirect('/admin');
-        } else {
-            res.redirect('/trabajador');
-        }
+        //ESPERAR A QUE LA SESION SE GUARDE
+        req.session.save((error) => {
+            if (error) {
+                console.log('Error al guardar la sesión:', error);
+                return res.status(500).send('Error al guardar la sesión.');
+            }
+            //VOLVER A LA PAGINA CORRESPONDIENTE
+            if (resultado.user.role === 'admin') {
+                res.redirect('/admin');
+            } else {
+                res.redirect('/trabajador');
+            }
+        });
     } catch (error) {
         // MOSTRAR EL ERROR EN EL FORMULARIO
         let mensaje = error.message;
+
         if (error.status === 401) {
             mensaje = 'El correo electrónico o la contraseña son incorrectos.';
         } else if (error.status === 429) {
