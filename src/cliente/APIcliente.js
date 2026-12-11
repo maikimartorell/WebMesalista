@@ -85,17 +85,14 @@ router.post('/registro', async (req, res) => {
 
     try {
         //UTILIZAMOS LA FUNCIÓN registrarUsuario DEFINIDA EN registro.js
-        const resultado = await registrarUsuario(datos);
+        const resultado = await registrarUsuario(datos,req.ip);
 
         res.send('¡Usuario registrado correctamente!');
 
     } catch (error) {
-        console.error('Error al registrar usuario:');
-        console.error('Estado:', error.status);
-        console.error('Código:', error.code);
-        console.error('Mensaje:', error.message);
-
-        res.status(error.status || 500).send(error.message);
+        return res.status(error.status || 500).render('cliente/registro', {
+            error: error.message
+        });
     }
 
 });
@@ -110,40 +107,31 @@ router.get('/iniciarSesion', (req,res) => {
 });
 
 //OBTENER LOS DATOS PARA INCIR SESION Y MANDARSELOS AL SERVIDOR, ENVIAR LA RESPUESTA DEL SERVIDOR....
-router.post('/iniciarSesion', async (req,res) => {
-  //VARIABLE QUE ALMACENA LOS DATOS DE INICIO DE SESION RELLENADOS POR EL USUARIO
-  const datos = {email: req.body.email,
-                 password: req.body.password};
-  
-  try {
-    //LA FUNCION iniciarSesion(datos) DEFINIDA EN iniciarSesion.js EL CUAL DEVUELVE LOS DATOS QUE ENVIA EK SERVIDOR AL CLIENTE
-    //COMO RESPUESTA AL INTENTO DE INICIAR SESION
-    const resultado = await iniciarSesion(datos);
-
-    //GUARDAMOS EL TOKEN DE LA SESION DEL USUARIO!!!! ESTA VARIABLE LA UTILIZAREMOS CADA VEZ QUE EL USUARIO HAGA UNA ACCIONQUE REQUIRA HABER INICIADO SESIÓN
-    req.session.token = resultado.session.token;
-
-    //Guardar también los datos básicos del usuario
-    req.session.usuario = resultado.user;
-
-    res.redirect('/');
-
-  } catch (error) {
-    const estado = error.status || 500;
-        if (estado === 401) {
-            return res.status(401).send('Correo o contraseña incorrectos.');
-        }
-
-        if (estado === 429) {
-            return res.status(429).send('Demasiados intentos. Inténtalo más tarde.');
-        }
-
-        return res.status(estado).send('No se ha podido iniciar sesión.');
-
-    //res.status(500).send('Error al iniciar sesiónnnnnn', error.message);
-  }
-
-
+router.post('/iniciarSesion', async (req, res) => {
+    // VARIABLE QUE ALMACENA LOS DATOS DE INICIO DE SESION
+    const datos = {
+        email: req.body.email,
+        password: req.body.password
+    };
+    try {
+        // ENVIAR LOS DATOS A LA API
+        const resultado = await iniciarSesion(datos, req.ip);
+        // GUARDAR EL TOKEN DE LA SESION DEL USUARIO
+        req.session.token = resultado.session.token;
+        // GUARDAR TAMBIEN LOS DATOS BASICOS DEL USUARIO
+        req.session.usuario = resultado.user;
+        // GUARDAR LA SESION ANTES DE REDIRIGIR
+        req.session.save((error) => {
+            if (error) {
+                return res.status(500).send('Error al guardar la sesión.');
+            }
+            res.redirect('/');
+        });
+    } catch (error) {
+        return res.status(error.status || 500).render('cliente/iniciarSesion', {
+            error: error.message
+        });
+    }
 });
 
 
@@ -173,8 +161,6 @@ router.post('/cerrarSesion', async (req, res) => {
 });
 
 
-
-
 //////////////////////////////////////////////////////////////////////////////////
 //OBTENER DATOS DEL PERFIL
 //////////////////////////////////////////////////////////////////////////////////
@@ -183,25 +169,22 @@ router.get('/miPerfil', async (req, res) => {
     // COMPROBAR SI EL USUARIO HA INICIADO SESIÓN
     if (!req.session.token) {
         return res.status(401).send('Debes iniciar sesión para consultar tu perfil.');
+        
     }
 
     try {
 
         //CONSULTAR EL PERFIL EN LA API UTILIZANDO EL TOKEN GUARDADO
-        const resultado = await obtenerPerfil(req.session.token);
+        const resultado = await obtenerPerfil(req.session.token,req.ip);
 
         //MOSTRAR LA PÁGINA CON LOS DATOS DEL USUARIO
         res.render('cliente/miPerfil', {usuario: resultado.user});
 
     } catch (error) {
-
-        const estado = error.status || 500;
-
-        if (estado === 401) {
-            return res.status(401).send('Tu sesión ha caducado. Inicia sesión de nuevo.');
-        }
-
-        return res.status(estado).send('No se ha podido obtener el perfil.');
+        return res.status(error.status || 500).render('cliente/miPerfil', {
+            error: error.message,
+            usuario: req.session.usuario || {}
+        });
     }
 });
 
@@ -219,20 +202,16 @@ router.get('/modificarPerfil', async (req, res) => {
     try {
 
         // CONSULTAR EL PERFIL EN LA API
-        const resultado = await obtenerPerfil(req.session.token);
+        const resultado = await obtenerPerfil(req.session.token,req.ip);
 
         // MOSTRAR EL FORMULARIO CON LOS DATOS ACTUALES
         res.render('cliente/modificarPerfil', {usuario: resultado.user});
 
     } catch (error) {
-
-        const estado = error.status || 500;
-
-        if (estado === 401) {
-            return res.status(401).send('Tu sesión ha caducado. Inicia sesión de nuevo.');
-        }
-
-        return res.status(estado).send('No se ha podido cargar el formulario de modificación.');
+        return res.status(error.status || 500).render('cliente/modificarPerfil', {
+            error: error.message,
+            usuario: req.session.usuario || {}
+        });
     }
 });
 
@@ -249,18 +228,14 @@ router.post('/modificarPerfil', async (req, res) => {
             phone: req.body.telefono
         };
         //ENVIAR LOS NUEVOS DATOS A LA API
-        await actualizarPerfil(req.session.token, datos);
+        await actualizarPerfil(req.session.token, datos,req.ip);
         //VOLVER AL PERFIL PARA CONSULTAR LOS DATOS ACTUALIZADOS
         res.redirect('/miPerfil');
     } catch (error) {
-        const estado = error.status || 500;
-        if (estado === 401) {
-            return res.status(401).send('Tu sesión ha caducado. Inicia sesión de nuevo.');
-        }
-        if (estado === 422) {
-            return res.status(422).send('Los datos introducidos no son válidos.');
-        }
-        return res.status(estado).send('No se ha podido modificar el perfil.');
+        return res.status(error.status || 500).render('cliente/modificarPerfil', {
+            error: error.message,
+            usuario: req.session.usuario || {}
+        });
     }
 });
 
@@ -279,17 +254,15 @@ router.post('/recuperarContrasena', async (req, res) => {
         //RECOGER EL CORREO DEL FORMULARIO
         const email = req.body.email;
         //SOLICITAR LA RECUPERACIÓN A LA API
-        await recuperarContrasena(email);
+        await recuperarContrasena(email,req.ip);
         //MOSTRAR MENSAJE DE CONFIRMACIÓN
         res.render('cliente/recuperarContrasena', {
             mensaje: 'Si el correo está registrado, recibirás un enlace para recuperar tu contraseña.'
         });
     } catch (error) {
-        const estado = error.status || 500;
-        if (estado === 422) {
-            return res.status(422).send('El correo electrónico introducido no es válido.');
-        }
-        return res.status(estado).send('No se ha podido solicitar la recuperación de contraseña.');
+        return res.status(error.status || 500).render('cliente/recuperarContrasena', {
+            error: error.message
+        });
     }
 });
 
@@ -320,21 +293,17 @@ router.post('/restablecer', async (req, res) => {
         const token = req.body.token;
         const password = req.body.password;
         //ENVIAR LOS DATOS A LA API
-        await restablecerContrasena(token, password);
+        await restablecerContrasena(token, password,req.ip);
         //MOSTRAR MENSAJE DE CONFIRMACIÓN
         res.render('cliente/restablecerContrasena', {
             mensaje: 'Contraseña restablecida correctamente. Ya puedes iniciar sesión.'
         });
-    } catch (error) {
-        const estado = error.status || 500;
-        if (estado === 400) {
-            return res.status(400).send('El enlace de recuperación ha caducado o no es válido.');
+        } catch (error) {
+            return res.status(error.status || 500).render('cliente/restablecerContrasena', {
+                error: error.message,
+                token: req.body.token
+            });
         }
-        if (estado === 422) {
-            return res.status(422).send('La nueva contraseña no cumple los requisitos. Debe tener al menos 10 caracteres.');
-        }
-        return res.status(estado).send('No se ha podido restablecer la contraseña.');
-    }
 });
 
 
@@ -352,7 +321,7 @@ router.post('/eliminarCuenta', async (req, res) => {
         //RECOGER LA CONTRASEÑA DEL FORMULARIO
         const password = req.body.password;
         //ENVIAR LA PETICIÓN A LA API
-        await eliminarCuenta(req.session.token, password);
+        await eliminarCuenta(req.session.token, password,req.ip);
         //DESTRUIR LA SESIÓN LOCAL
         req.session.destroy((error) => {
             if (error) {
@@ -365,14 +334,10 @@ router.post('/eliminarCuenta', async (req, res) => {
         });
 
     } catch (error) {
-        const estado = error.status || 500;
-        if (estado === 401) {
-            return res.status(401).send('Tu sesión ha caducado. Inicia sesión de nuevo.');
-        }
-        if (estado === 403) {
-            return res.status(403).send('La contraseña introducida no es correcta.');
-        }
-        return res.status(estado).send('No se ha podido eliminar la cuenta.');
+        return res.status(error.status || 500).render('cliente/miPerfil', {
+            error: error.message,
+            usuario: req.session.usuario || {}
+        });
     }
 });
 
@@ -393,12 +358,12 @@ router.get('/reservar', async (req, res) => {
             configuracion: configuracion
         });
 
-    } catch (error) {
-        console.error('Error al obtener la configuración:', error);
-
-        res.status(error.status || 500).send(
-            'No se ha podido cargar el formulario de reserva.'
-        );
+        } catch (error) {
+        return res.status(error.status || 500).render('cliente/reservar', {
+            error: error.message,
+            fecha: '',
+            comensales: 2
+        });
     }
 });
 
@@ -410,7 +375,7 @@ router.post('/reservar', async (req, res) => {
     const comensales = req.body.comensales;
     try {
         //CONSULTAR LAS HORAS DISPONIBLES EN LA API
-        const resultado = await consultarDisponibilidad(fecha, comensales);
+        const resultado = await consultarDisponibilidad(fecha, comensales,req.ip);
 
         //CONSULTAR LA CONFIGURACION DEL RESTAURANTE
         const configuracion = await obtenerConfiguracion(req.ip);
@@ -422,12 +387,13 @@ router.post('/reservar', async (req, res) => {
             comensales: comensales,
             configuracion: configuracion
         });
-
-    } catch (error) {
-        res.status(error.status || 500).send(
-            'No se ha podido consultar la disponibilidad.'
-        );
-    }
+        } catch (error) {
+            return res.status(error.status || 500).render('cliente/reservar', {
+                error: error.message,
+                fecha: fecha,
+                comensales: comensales
+            });
+        }
 });
 
 
@@ -481,7 +447,7 @@ router.post('/confirmarReserva', async (req, res) => {
     }
     try {
         //ENVIAR LA RESERVA AL SERVIDOR
-        const resultado = await crearReserva(req.session.token, datos);
+        const resultado = await crearReserva(req.session.token, datos,req.ip);
         const reserva = resultado.reservation;
         //GENERAR LA IMAGEN QR
         let qrImagen = null;
@@ -489,7 +455,6 @@ router.post('/confirmarReserva', async (req, res) => {
             try {
                 qrImagen = await QRCode.toDataURL(reserva.qr);
             } catch (error) {
-                console.error('Error al generar el QR:', error);
             }
         }
         //MOSTRAR LA CONFIRMACION DE LA RESERVA
@@ -499,16 +464,13 @@ router.post('/confirmarReserva', async (req, res) => {
             fecha: datos.date,
             comensales: datos.party
         });
-    } catch (error) {
-        if (error.status === 401) {
-            return res.status(401).send(
-                'Tu sesión ha caducado. Inicia sesión de nuevo.'
-            );
+        } catch (error) {
+            return res.status(error.status || 500).render('cliente/reservar', {
+                error: error.message,
+                fecha: datos.date,
+                comensales: datos.party
+            });
         }
-        return res.status(error.status || 500).send(
-            error.message || 'No se ha podido realizar la reserva.'
-        );
-    }
 });
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -540,23 +502,13 @@ router.post('/vincularReserva', async (req, res) => {
         };
 
         //VINCULAR LA RESERVA A LA CUENTA DEL CLIENTE
-        await vincularReserva(req.session.token, datos);
+        await vincularReserva(req.session.token, datos,req.ip);
         // REDIRIGIR A MIS RESERVAS
         res.redirect('/misReservas?vinculada=1');
 
     } catch (error) {
-        console.error('Error al vincular la reserva:', error);
-        const estado = error.status || 500;
-        let mensaje = 'Error al vincular la reserva.';
-        if (estado === 404) {
-            mensaje = 'No se ha encontrado ninguna reserva con ese código y teléfono.';
-        }
-        if (estado === 429) {
-            mensaje = 'Demasiados intentos. Inténtalo de nuevo más tarde.';
-        }
-        // VOLVER A MOSTRAR EL FORMULARIO CON EL ERROR
-        res.status(estado).render('cliente/vincularReserva', {
-            error: mensaje
+        return res.status(error.status || 500).render('cliente/vincularReserva', {
+            error: error.message
         });
     }
 });
@@ -571,7 +523,7 @@ router.get('/misReservas', async (req, res) => {
     }
     try {
         //CONSULTAR LAS RESERVAS EN AZURE
-        const resultado = await obtenerMisReservas(req.session.token);
+        const resultado = await obtenerMisReservas(req.session.token,req.ip);
         //OBTENEMOS LA CONFIGURACION DE LA WEB
         const configuracion = await obtenerConfiguracion(req.ip);
         //GENERAR LAS IMAGENES QR DE LAS RESERVAS
@@ -607,11 +559,14 @@ router.get('/misReservas', async (req, res) => {
             mensaje,
             tipoMensaje
         });
-    } catch (error) {
-        res.status(error.status || 500).send(
-            error.message || 'No se han podido consultar tus reservas.'
-        );
-    }
+        } catch (error) {
+            return res.status(error.status || 500).render('cliente/misReservas', {
+                error: error.message,
+                reservas: [],
+                configuracion: { menu_options: [] },
+                vinculada: req.query.vinculada
+            });
+        }
 });
 
 
@@ -626,7 +581,7 @@ router.get('/modificarReserva/:id', async (req, res) => {
     }
     try {
         //CONSULTAR LAS RESERVAS DEL CLIENTE
-        const resultado = await obtenerMisReservas(req.session.token);
+        const resultado = await obtenerMisReservas(req.session.token,req.ip);
         //BUSCAR LA RESERVA QUE QUEREMOS MODIFICAR
         const reserva = (resultado.reservations || []).find(
             reserva => String(reserva.id) === req.params.id
@@ -643,9 +598,11 @@ router.get('/modificarReserva/:id', async (req, res) => {
             configuracion: configuracion
         });
     } catch (error) {
-        res.status(error.status || 500).send(
-            error.message || 'No se ha podido consultar la reserva.'
-        );
+        return res.status(error.status || 500).render('cliente/modificarReserva', {
+            error: error.message,
+            reserva: {},
+            configuracion: { menu_options: [] }
+        });
     }
 });
 
@@ -682,14 +639,23 @@ router.post('/modificarReserva/:id', async (req, res) => {
             note: consentimiento ? nota : ''
         };
         //MODIFICAR LA RESERVA EN AZURE
-        await modificarReserva(req.session.token, req.params.id, datos);
+        await modificarReserva(req.session.token, req.params.id, datos,req.ip);
         //GUARDAR EL MENSAJE DE EXITO
         req.session.mensaje = 'La reserva se ha modificado correctamente.';
         req.session.tipoMensaje = 'exito';
     } catch (error) {
-        //GUARDAR EL MENSAJE DE ERROR
-        req.session.mensaje = error.message || 'No se ha podido modificar la reserva.';
-        req.session.tipoMensaje = 'error';
+        return res.status(error.status || 500).render('cliente/modificarReserva', {
+            error: error.message,
+            reserva: {
+                id: req.params.id,
+                date: req.body.fecha,
+                time: req.body.hora,
+                party: req.body.comensales,
+                menu_options: [],
+                note: req.body.note || ''
+            },
+            configuracion: { menu_options: [] }
+        });
     }
     //VOLVER A MIS RESERVAS
     res.redirect('/misReservas');
@@ -709,14 +675,14 @@ router.post('/cancelarReserva', async (req, res) => {
     const id = req.body.id;
     try {
         //CANCELAR LA RESERVA EN AZURE
-        await cancelarReserva(req.session.token, id);
+        await cancelarReserva(req.session.token, id,req.ip);
         //GUARDAR EL MENSAJE DE EXITO
         req.session.mensaje = 'La reserva se ha cancelado correctamente.';
         req.session.tipoMensaje = 'exito';
     } catch (error) {
-        //GUARDAR EL MENSAJE DE ERROR
-        req.session.mensaje = error.message || 'No se ha podido cancelar la reserva.';
+        req.session.mensaje = error.message;
         req.session.tipoMensaje = 'error';
+        return res.redirect('/misReservas');
     }
     //VOLVER A MIS RESERVAS
     res.redirect('/misReservas');
@@ -737,7 +703,7 @@ router.post('/consultarHorariosGrupo', async (req, res) => {
         //RECOGER LA FECHA DEL FORMULARIO
         const fecha = req.body.fecha;
         //CONSULTAR LOS HORARIOS DE GRUPO EN LA API
-        const resultado = await consultarHorariosGrupo(fecha);
+        const resultado = await consultarHorariosGrupo(fecha,req.ip);
         //CONSULTAR LA CONFIGURACIÓN DEL RESTAURANTE
         const configuracion = await obtenerConfiguracion(req.ip);
         // MOSTRAR LOS HORARIOS DISPONIBLES
@@ -747,8 +713,14 @@ router.post('/consultarHorariosGrupo', async (req, res) => {
             configuracion
         });
     } catch (error) {
-        const estado = error.status || 500;
-        return res.status(estado).send('No se han podido consultar los horarios de grupo.');
+        return res.status(error.status || 500).render('cliente/solicitarReservaGrupo', {
+            error: error.message,
+            fecha: req.body.fecha,
+            configuracion: {
+                today: new Date().toISOString().split('T')[0],
+                max_group_party: 40
+            }
+        });
     }
 });
 
@@ -770,7 +742,14 @@ router.get('/solicitarReservaGrupo', async (req, res) => {
             configuracion
         });
     } catch (error) {
-        return res.status(500).send('No se ha podido cargar el formulario de reserva de grupo.');
+        return res.status(error.status || 500).render('cliente/solicitarReservaGrupo', {
+            error: error.message,
+            fecha: '',
+            configuracion: {
+                today: new Date().toISOString().split('T')[0],
+                max_group_party: 40
+            }
+        });
     }
 });
 
@@ -804,7 +783,7 @@ router.post('/solicitarReservaGrupo', async (req, res) => {
             }
         }
         //ENVIAR LA SOLICITUD A LA API
-        await solicitarReservaGrupo(req.session.token, datos);
+        await solicitarReservaGrupo(req.session.token, datos,req.ip);
         //CONSULTAR LA CONFIGURACIÓN DEL RESTAURANTE
         const configuracion = await obtenerConfiguracion(req.ip);
         //MOSTRAR MENSAJE DE CONFIRMACIÓN
@@ -813,17 +792,14 @@ router.post('/solicitarReservaGrupo', async (req, res) => {
             mensaje: '¡Solicitud de reserva de grupo enviada correctamente! El restaurante tendrá que revisarla.'
         });
     } catch (error) {
-        const estado = error.status || 500;
-        if (estado === 401) {
-            return res.status(401).send('Tu sesión ha caducado. Inicia sesión de nuevo.');
-        }
-        if (estado === 409) {
-            return res.status(409).send('No se puede realizar la solicitud para ese horario.');
-        }
-        if (estado === 422) {
-            return res.status(422).send('Los datos de la solicitud no son válidos.');
-        }
-        return res.status(estado).send('No se ha podido enviar la solicitud de grupo.');
+        return res.status(error.status || 500).render('cliente/solicitarReservaGrupo', {
+            error: error.message,
+            fecha: req.body.fecha,
+            configuracion: {
+                today: new Date().toISOString().split('T')[0],
+                max_group_party: 40
+            }
+        });
     }
 });
 
@@ -841,23 +817,28 @@ router.post('/pagarReserva/:id', async (req, res) => {
     try {
 
         // INICIAR EL PAGO DE LA RESERVA EN AZURE
-        const resultado = await pagarReserva(
-            req.session.token,
-            req.params.id
-        );
+        const resultado = await pagarReserva(req.session.token, req.params.id,req.ip);
 
         // REDIRIGIR AL CLIENTE A PAYPAL
         res.redirect(resultado.approve_url);
 
     } catch (error) {
+        try {
+            const resultadoSolicitudes = await obtenerMisSolicitudesGrupo(req.session.token,req.ip);
+            const resultadoReservas = await obtenerMisReservas(req.session.token,req.ip);
 
-        console.error('Error al iniciar el pago de la reserva:', error);
-
-        const estado = error.status || 500;
-
-        res.status(estado).send(
-            'Error al iniciar el pago de la reserva.'
-        );
+            return res.status(error.status || 500).render('cliente/misSolicitudesGrupo', {
+                error: error.message,
+                solicitudes: resultadoSolicitudes.requests,
+                reservas: resultadoReservas.reservations
+            });
+        } catch (errorConsulta) {
+            return res.status(error.status || 500).render('cliente/misSolicitudesGrupo', {
+                error: error.message,
+                solicitudes: [],
+                reservas: []
+            });
+        }
     }
 });
 
@@ -886,17 +867,20 @@ router.get('/misSolicitudesGrupo', async (req, res) => {
     }
     try {
         //CONSULTAR LAS SOLICITUDES DE GRUPO EN AZURE
-        const resultadoSolicitudes = await obtenerMisSolicitudesGrupo(req.session.token);
+        const resultadoSolicitudes = await obtenerMisSolicitudesGrupo(req.session.token,req.ip);
         //CONSULTAR LAS RESERVAS DEL CLIENTE EN AZURE
-        const resultadoReservas = await obtenerMisReservas(req.session.token);
+        const resultadoReservas = await obtenerMisReservas(req.session.token,req.ip);
         //MOSTRAR LAS SOLICITUDES Y LAS RESERVAS
         res.render('cliente/misSolicitudesGrupo', {
             solicitudes: resultadoSolicitudes.requests,
             reservas: resultadoReservas.reservations
         });
     } catch (error) {
-        const estado = error.status || 500;
-        res.status(estado).send('Error al consultar las solicitudes de grupo.');
+        return res.status(error.status || 500).render('cliente/misSolicitudesGrupo', {
+            error: error.message,
+            solicitudes: [],
+            reservas: []
+        });
     }
 });
 
@@ -904,20 +888,36 @@ router.get('/misSolicitudesGrupo', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 // RETIRAR UNA SOLICITUD DE GRUPO
 //////////////////////////////////////////////////////////////////////////////////
-
 router.post('/retirarSolicitudGrupo/:id', async (req, res) => {
     // COMPROBAR QUE EL USUARIO HA INICIADO SESION
     if (!req.session.token) {
         return res.redirect('/iniciarSesion');
     }
     try {
-        // RETIRAR LA SOLICITUD DE GRUPO
-        await retirarSolicitudGrupo(req.session.token, req.params.id);
-        // VOLVER A CONSULTAR LAS SOLICITUDES
-        res.redirect('/misSolicitudesGrupo');
+        //RETIRAR LA SOLICITUD DE GRUPO
+        await retirarSolicitudGrupo(req.session.token, req.params.id,req.ip);
+
+        //VOLVER A MIS SOLICITUDES
+        return res.redirect('/misSolicitudesGrupo');
+
     } catch (error) {
-        const estado = error.status || 500;
-        res.status(estado).send('Error al retirar la solicitud de grupo.');
+        try {
+            const resultadoSolicitudes = await obtenerMisSolicitudesGrupo(req.session.token,req.ip);
+            const resultadoReservas = await obtenerMisReservas(req.session.token,req.ip);
+
+            return res.status(error.status || 500).render('cliente/misSolicitudesGrupo', {
+                error: error.message,
+                solicitudes: resultadoSolicitudes.requests,
+                reservas: resultadoReservas.reservations
+            });
+
+        } catch (errorConsulta) {
+            return res.status(error.status || 500).render('cliente/misSolicitudesGrupo', {
+                error: error.message,
+                solicitudes: [],
+                reservas: []
+            });
+        }
     }
 });
 

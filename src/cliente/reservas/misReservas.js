@@ -2,7 +2,7 @@
 //FUNCION obtenerMisReservas QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE TE DEVUELVE TODAS LAS RESERVAS TIENE EL USUARIO
-async function obtenerMisReservas(token) {
+async function obtenerMisReservas(token,ip) {
     const API_URL = process.env.API_URL;
 
     const respuesta = await fetch(
@@ -10,7 +10,8 @@ async function obtenerMisReservas(token) {
         {
             method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             }
         }
     );

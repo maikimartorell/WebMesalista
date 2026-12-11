@@ -1,5 +1,5 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA RECHAZAR SOLICITUDES DE GRUPO
-async function rechazarSolicitudGrupo(token, idSolicitud, reply) {
+async function rechazarSolicitudGrupo(token, idSolicitud, reply,ip) {
 
     const API_URL = process.env.API_URL;
 
@@ -9,7 +9,8 @@ async function rechazarSolicitudGrupo(token, idSolicitud, reply) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify({
                 reply: reply

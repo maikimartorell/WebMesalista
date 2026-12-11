@@ -1,5 +1,5 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CERRAR SESIÓN
-async function cerrarSesion(token) {
+async function cerrarSesion(token,ip) {
 
     // DIRECCION DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
@@ -10,7 +10,8 @@ async function cerrarSesion(token) {
         {
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             }
         }
     );

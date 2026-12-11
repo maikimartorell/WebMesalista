@@ -2,7 +2,7 @@
 //FUNCION solicitarReservaGrupo QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE  SOLICITAR RESERVAS DE GRUPO
-async function solicitarReservaGrupo(token, datos) {
+async function solicitarReservaGrupo(token, datos,ip) {
 
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
@@ -14,7 +14,8 @@ async function solicitarReservaGrupo(token, datos) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify(datos)
         }

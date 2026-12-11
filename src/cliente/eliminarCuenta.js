@@ -1,4 +1,4 @@
-async function eliminarCuenta(token, password) {
+async function eliminarCuenta(token, password,ip) {
 
     // DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
@@ -10,7 +10,8 @@ async function eliminarCuenta(token, password) {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify({password})
         }

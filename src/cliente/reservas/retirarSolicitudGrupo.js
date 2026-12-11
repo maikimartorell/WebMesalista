@@ -2,7 +2,7 @@
 //FUNCION obtenerMisSolicitudesGrupo QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PODER REVISAR LAS SOLICITUDES DE GRUPO QUE HE REALIZADO
-async function retirarSolicitudGrupo(token, id) {
+async function retirarSolicitudGrupo(token, id,ip) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
     //ENVIAR PETICIÓN POST PARA RETIRAR LA SOLICITUD DE GRUPO
@@ -11,7 +11,8 @@ async function retirarSolicitudGrupo(token, id) {
         {
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             }
         }
     );

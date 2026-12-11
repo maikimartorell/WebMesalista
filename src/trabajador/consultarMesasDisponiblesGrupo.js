@@ -1,5 +1,5 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CONSULTAR LAS MESAS DISPONIBLES PARA UNA SOLICITUD DE RESERVA DE GRUPO GRANDE
-async function consultarMesasDisponiblesGrupo(token, idSolicitud) {
+async function consultarMesasDisponiblesGrupo(token, idSolicitud,ip) {
 
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
@@ -10,7 +10,8 @@ async function consultarMesasDisponiblesGrupo(token, idSolicitud) {
         {
             method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             }
         }
     );

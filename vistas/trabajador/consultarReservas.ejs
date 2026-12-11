@@ -40,6 +40,9 @@
                 <h1>Agenda de reservas</h1>
                 <p>Consulta y gestiona las reservas del restaurante.</p>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <!-- FILTROS Y EXPORTACIÓN -->
             <div class="tarjeta">
                 <h2>Consultar reservas</h2>

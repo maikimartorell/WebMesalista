@@ -49,7 +49,7 @@
             <% if (mensaje) { %>
                 <p class="mensaje"><%= mensaje %></p>
             <% } %>
-            <% if (error) { %>
+            <% if (typeof error !== 'undefined' && error) { %>
                 <p class="mensaje"><%= error %></p>
             <% } %>
             <!-- CONSULTAR BLOQUEOS -->

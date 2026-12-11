@@ -43,6 +43,9 @@
                 <h1>Solicitudes de grupo</h1>
                 <p>Consulta y gestiona las solicitudes de reservas de grupo.</p>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <!-- MENSAJES -->
             <% if (mensaje) { %>
                 <% if (tipoMensaje === 'exito') { %>

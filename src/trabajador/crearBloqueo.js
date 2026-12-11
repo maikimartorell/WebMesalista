@@ -2,7 +2,7 @@
 //FUNCION crearBloqueo QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE BLOQUEAR MESAS DEL RESTAURANTE
-async function crearBloqueo(token, fecha, desde, hasta, motivo, idsMesas, todas) {
+async function crearBloqueo(token, fecha, desde, hasta, motivo, idsMesas, todas,ip) {
     //DIRECCION DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
     //CONSTRUIR EL CUERPO DE LA PETICION
@@ -24,7 +24,8 @@ async function crearBloqueo(token, fecha, desde, hasta, motivo, idsMesas, todas)
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'X-Forwarded-For': ip
         },
         body: JSON.stringify(datos)
     });

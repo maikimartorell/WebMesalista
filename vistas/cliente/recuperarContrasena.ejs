@@ -52,6 +52,9 @@
                 <h1>Recuperar contraseña</h1>
                 <p>Introduce tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.</p>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="datos">
                 <% if (typeof mensaje !== 'undefined') { %>
                     <p><%= mensaje %></p>
