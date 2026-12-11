@@ -1,5 +1,5 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CONSULTAR LAS MESAS DISPONIBLES PARA UNA SOLICITUD DE RESERVA DE GRUPO GRANDE
-async function aceptarSolicitudGrupo(token, idSolicitud, table_ids, reply) {
+async function aceptarSolicitudGrupo(token, idSolicitud, table_ids, reply,ip) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
     //PREPARAR LOS DATOS DE LA ACEPTACIÓN
@@ -17,11 +17,13 @@ async function aceptarSolicitudGrupo(token, idSolicitud, table_ids, reply) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify(datos)
         }
     );
+
     //LEER LA RESPUESTA DE LA API
     const resultado = await respuesta.json();
     //COMPROBAR SI SE HA PRODUCIDO ALGÚN ERROR

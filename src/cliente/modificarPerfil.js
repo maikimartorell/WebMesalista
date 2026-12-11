@@ -1,4 +1,4 @@
-async function actualizarPerfil(token, datos) {
+async function actualizarPerfil(token, datos,ip) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
     //ENVIAR PETICIÓN PATCH PARA MODIFICAR EL PERFIL
@@ -8,7 +8,8 @@ async function actualizarPerfil(token, datos) {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify(datos)
         }

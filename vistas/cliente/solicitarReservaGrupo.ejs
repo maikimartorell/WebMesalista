@@ -64,6 +64,9 @@
             <div class="titulo">
                 <h1>Solicitar reserva de grupo</h1>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="datos">
                 <% if (typeof mensaje !== 'undefined') { %>
                     <h2><%= mensaje %></h2>

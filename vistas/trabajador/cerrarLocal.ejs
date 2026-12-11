@@ -46,10 +46,8 @@
             </div>
 
             <div class="datos">
-                <% if (error) { %>
-                    <div class="mensaje error">
-                        <p><%= error %></p>
-                    </div>
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <p class="mensaje"><%= error %></p>
                 <% } %>
 
                 <% if (resultado) { %>

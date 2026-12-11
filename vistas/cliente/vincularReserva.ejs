@@ -71,10 +71,10 @@
                     y el teléfono que proporcionaste al realizarla.
                 </p>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="datos">
-                <% if (error) { %>
-                    <p role="alert"><%= error %></p>
-                <% } %>
                 <form action="/vincularReserva" method="POST">
                     <label for="code">Código del ticket:</label>
                     <input type="text" id="code" name="code" minlength="10" maxlength="10" required placeholder="Introduce los 10 caracteres">

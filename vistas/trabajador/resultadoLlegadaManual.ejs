@@ -49,6 +49,9 @@
             <div class="titulo">
                 <h1>¡Llegada registrada correctamente!</h1>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="tarjeta">
                 <h2 class="bienvenida">El cliente ha quedado registrado como llegado.</h2>
                 <h2>Información de la reserva</h2>

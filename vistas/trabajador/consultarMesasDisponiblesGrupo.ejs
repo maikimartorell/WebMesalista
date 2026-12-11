@@ -42,6 +42,9 @@
         </nav>
     </header>
     <main>
+        <% if (typeof error !== 'undefined' && error) { %>
+            <p class="mensaje"><%= error %></p>
+        <% } %>
         <form action="/trabajador/solicitudesGrupo/<%= solicitudId %>/aceptar" method="POST" id="formAceptarSolicitud" class="formulario-ancho">
             <section class="centro">
                 <div class="titulo">

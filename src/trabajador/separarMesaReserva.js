@@ -2,14 +2,15 @@
 //FUNCION separarMesaReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE UNIR UNA MESA(O MESAS) A UNA RESERVA
-async function separarMesaReserva(token, idReserva, idMesa) {
+async function separarMesaReserva(token, idReserva, idMesa,ip) {
     const respuesta = await fetch(
         `${process.env.API_URL}/api/v1/panel/reservations/${idReserva}/separate`,
         {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify({
                 table_id: idMesa

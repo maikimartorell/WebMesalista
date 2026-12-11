@@ -2,7 +2,7 @@
 //FUNCION eliminarBloqueo QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE ELIMINAR UN BLOQUEO DE UNA MESA QUE ESTA BLOQUEADA
-async function eliminarBloqueo(token, idBloqueo) {
+async function eliminarBloqueo(token, idBloqueo,ip) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
     //REALIZAR LA PETICIÓN PARA ELIMINAR EL BLOQUEO
@@ -11,7 +11,8 @@ async function eliminarBloqueo(token, idBloqueo) {
         {
             method: 'DELETE',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             }
         }
     );

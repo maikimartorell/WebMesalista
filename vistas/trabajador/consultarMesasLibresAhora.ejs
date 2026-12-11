@@ -45,6 +45,9 @@
                 <h1>Sentar clientes sin reserva</h1>
                 <p>Consulta las mesas disponibles y selecciona dónde acomodar al grupo.</p>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <!-- CONSULTAR NÚMERO DE COMENSALES -->
             <div class="tarjeta">
                 <h2>¿Cuántos comensales han llegado?</h2>

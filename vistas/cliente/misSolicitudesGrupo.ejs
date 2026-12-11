@@ -67,6 +67,9 @@
             <div class="titulo">
                 <h1>Mis solicitudes de grupo</h1>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <%
                 //SOLICITUDES QUE DEBEN APARECER EN EL APARTADO PRINCIPAL
                 const solicitudesActivas = solicitudes.filter(solicitud => {

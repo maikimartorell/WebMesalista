@@ -2,14 +2,17 @@
 //FUNCION modificarReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE MODIFICAR RESERVAS A UN USUARIO
-async function consultarHorariosGrupo(fecha) {
+async function consultarHorariosGrupo(fecha,ip) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
     //ENVIAR PETICIÓN GET PARA CONSULTAR LOS HORARIOS DE GRUPO
     const respuesta = await fetch(
         `${API_URL}/api/v1/group-requests/times?date=${encodeURIComponent(fecha)}`,
         {
-            method: 'GET'
+            method: 'GET',
+            headers: {
+                'X-Forwarded-For': ip
+            }
         }
     );
     //LEER LA RESPUESTA DEL SERVIDOR
@@ -27,4 +30,4 @@ async function consultarHorariosGrupo(fecha) {
     return resultado;
 }
 
-module.exports = consultarHorariosGrupo;
+module.exports = consultarHorariosGrupo ;

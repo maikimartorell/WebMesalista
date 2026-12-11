@@ -2,14 +2,15 @@
 //FUNCION unirMesasReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE UNIR UNA MESA(O MESAS) A UNA RESERVA
-async function unirMesasReserva(token, idReserva, idsMesas) {
+async function unirMesasReserva(token, idReserva, idsMesas,ip) {
     const respuesta = await fetch(
         `${process.env.API_URL}/api/v1/panel/reservations/${idReserva}/join`,
         {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify({
                 table_ids: idsMesas

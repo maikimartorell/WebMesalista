@@ -2,7 +2,7 @@
 //FUNCION separarMesaReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE EXTRAER UN ARCHIVO CSV CON EL RESUMEN DE LAS RESERVAS PARA UNA FECHA DETERMINADA
-async function consultarBloqueos(token, fecha) {
+async function consultarBloqueos(token, fecha,ip) {
     //DIRECCION DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
     //CONSTRUIR LOS PARAMETROS DE LA CONSULTA
@@ -16,7 +16,8 @@ async function consultarBloqueos(token, fecha) {
         {
             method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             }
         }
     );

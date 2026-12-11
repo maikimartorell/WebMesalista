@@ -58,9 +58,11 @@
 </header>
 
 <body>
-
     <main>
         <section class="centro">
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="titulo">
                 <h1>Reservar una mesa</h1>
                 <p>Indica cuándo quieres venir y cuántas personas seréis.</p>

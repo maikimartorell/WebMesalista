@@ -1,6 +1,6 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA ACEPTAR RESERVAS MANUALMENTE
 
-async function registrarLlegadaManual(token, idReserva, early = false) {
+async function registrarLlegadaManual(token, idReserva, early = false,ip) {
     const API_URL = process.env.API_URL;
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/reservations/${idReserva}/arrive`,
@@ -8,7 +8,8 @@ async function registrarLlegadaManual(token, idReserva, early = false) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify({
                 early: early

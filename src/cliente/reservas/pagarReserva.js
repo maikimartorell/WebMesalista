@@ -2,7 +2,7 @@
 //FUNCION obtenerMisSolicitudesGrupo QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PODER REVISAR LAS SOLICITUDES DE GRUPO QUE HE REALIZADO
-async function pagarReserva(token, id) {
+async function pagarReserva(token, id,ip) {
 
     // DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
@@ -14,7 +14,8 @@ async function pagarReserva(token, id) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify({
                 from: 'web'

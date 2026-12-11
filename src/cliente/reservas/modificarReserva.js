@@ -11,7 +11,8 @@ async function modificarReserva(token, id, datos) {
             method: 'PATCH',
             headers: {
                 'Content-type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify(datos)
         }

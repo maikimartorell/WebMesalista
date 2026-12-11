@@ -1,5 +1,5 @@
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA INICIAR SESION
-async function iniciarSesion(datos) {
+async function iniciarSesion(datos,ip) {
 
     // DIRECCION DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
@@ -10,7 +10,8 @@ async function iniciarSesion(datos) {
         {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify(datos)
         }
