@@ -48,7 +48,11 @@
             <div class="titulo">
                 <h1>Iniciar sesión en MesaLista</h1>
             </div>
-            <% if (typeof error !== 'undefined' && error) { %>
+            <% if (mensaje) { %>
+                <p class="mensaje"><%= mensaje %></p>
+            <% } %>
+
+            <% if (error) { %>
                 <p class="mensaje"><%= error %></p>
             <% } %>
             <div class="datos">

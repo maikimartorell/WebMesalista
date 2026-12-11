@@ -52,14 +52,22 @@ const QRCode= require('qrcode');
 //PAGINA DE INICIO
 //////////////////////////////////////////////////////////////////////////////////
 router.get('/', (req, res) => {
-    // COMPROBAMOS SI EL USUARIO HA INICIADO SESIÓN
+    //RECOGER LOS MENSAJES DE LA URL
+    const error = req.query.error || null;
+    const mensaje = req.query.mensaje || null;
+    //COMPROBAR SI EL USUARIO HA INICIADO SESIÓN
     if (req.session.token) {
-        return res.render('cliente/indexSesionIniciada');
+        return res.render('cliente/indexSesionIniciada', {
+            error,
+            mensaje
+        });
     }
-    // SI NO HA INICIADO SESIÓN, MOSTRAR LA PÁGINA PRINCIPAL
-    res.render('cliente/index');
+    //MOSTRAR LA PÁGINA PRINCIPAL SIN SESIÓN
+    res.render('cliente/index', {
+        error,
+        mensaje
+    });
 });
-
 
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -82,12 +90,10 @@ router.post('/registro', async (req, res) => {
         phone: req.body.phone,
         password: req.body.password
     };
-
     try {
         //UTILIZAMOS LA FUNCIÓN registrarUsuario DEFINIDA EN registro.js
         const resultado = await registrarUsuario(datos,req.ip);
-
-        res.send('¡Usuario registrado correctamente!');
+        return res.redirect('/iniciarSesion?mensaje=¡Usuario%20registrado%20correctamente!');
 
     } catch (error) {
         return res.status(error.status || 500).render('cliente/registro', {
@@ -102,36 +108,55 @@ router.post('/registro', async (req, res) => {
 //INICIAR SESIÓN
 //////////////////////////////////////////////////////////////////////////////////
 //MOSTRAR LA PAGINA PARA QUE EL USUARIO PUEDA INICIAR SESION
-router.get('/iniciarSesion', (req,res) => {
-  res.render('cliente/iniciarSesion')
+router.get('/iniciarSesion', (req, res) => {
+    res.render('cliente/iniciarSesion', {
+        error: req.query.error || null,
+        mensaje: req.query.mensaje || null,
+        email: ''
+    });
 });
 
 //OBTENER LOS DATOS PARA INCIR SESION Y MANDARSELOS AL SERVIDOR, ENVIAR LA RESPUESTA DEL SERVIDOR....
 router.post('/iniciarSesion', async (req, res) => {
-    // VARIABLE QUE ALMACENA LOS DATOS DE INICIO DE SESION
+    //VARIABLE QUE ALMACENA LOS DATOS DE INICIO DE SESION
     const datos = {
         email: req.body.email,
         password: req.body.password
     };
     try {
-        // ENVIAR LOS DATOS A LA API
+        //ENVIAR LOS DATOS A LA API
         const resultado = await iniciarSesion(datos, req.ip);
-        // GUARDAR EL TOKEN DE LA SESION DEL USUARIO
+        //GUARDAR EL TOKEN DE LA SESION DEL USUARIO
         req.session.token = resultado.session.token;
-        // GUARDAR TAMBIEN LOS DATOS BASICOS DEL USUARIO
+        //GUARDAR TAMBIEN LOS DATOS BASICOS DEL USUARIO
         req.session.usuario = resultado.user;
-        // GUARDAR LA SESION ANTES DE REDIRIGIR
+        //GUARDAR LA SESION ANTES DE REDIRIGIR
         req.session.save((error) => {
             if (error) {
-                return res.status(500).send('Error al guardar la sesión.');
+                return res.status(500).render('cliente/iniciarSesion', {
+                    error: 'No se ha podido iniciar la sesión. Inténtalo de nuevo.',
+                    mensaje: null,
+                    email: datos.email
+                });
             }
-            res.redirect('/');
+
+            return res.redirect('/');
         });
     } catch (error) {
-        return res.status(error.status || 500).render('cliente/iniciarSesion', {
-            error: error.message
-        });
-    }
+            // MOSTRAR UN MENSAJE CLARO SEGUN EL ERROR
+            let mensaje = error.message;
+
+            if (error.status === 401) {
+                mensaje = 'El correo electrónico o la contraseña son incorrectos.';
+            } else if (error.status === 429) {
+                mensaje = 'Demasiados intentos. Espera 15 minutos antes de volver a intentarlo.';
+            }
+            return res.status(error.status || 500).render('cliente/iniciarSesion', {
+                error: mensaje,
+                mensaje: null,
+                email: datos.email
+            });
+        }
 });
 
 
@@ -150,10 +175,10 @@ router.post('/cerrarSesion', async (req, res) => {
         //DESTRUIR LA SESIÓN LOCAL DE EXPRESS
         req.session.destroy((error) => {
             if (error) {
-                return res.status(500).send('No se ha podido cerrar la sesión local.');
+                return res.redirect('/?error=No%20se%20ha%20podido%20cerrar%20la%20sesi%C3%B3n.');
             }
             //ELIMINAR LA COOKIE DEL NAVEGADOR
-            res.clearCookie('connect.sid');
+            res.clearCookie('mesalista.sid');
             //VOLVER A LA PÁGINA PRINCIPAL
             res.redirect('/');
         });
@@ -168,9 +193,8 @@ router.get('/miPerfil', async (req, res) => {
 
     // COMPROBAR SI EL USUARIO HA INICIADO SESIÓN
     if (!req.session.token) {
-        return res.status(401).send('Debes iniciar sesión para consultar tu perfil.');
-        
-    }
+            return res.redirect('/iniciarSesion?error=Debes%20iniciar%20sesión%20para%20consultar%20tu%20perfil.');
+        }
 
     try {
 
@@ -196,7 +220,7 @@ router.get('/modificarPerfil', async (req, res) => {
 
     // COMPROBAR SI EL USUARIO HA INICIADO SESIÓN
     if (!req.session.token) {
-        return res.status(401).send('Debes iniciar sesión para modificar tu perfil.');
+        return res.redirect('/iniciarSesion?error=Debes%20iniciar%20sesi%C3%B3n%20para%20modificar%20tu%20perfil.');
     }
 
     try {
@@ -219,7 +243,7 @@ router.get('/modificarPerfil', async (req, res) => {
 router.post('/modificarPerfil', async (req, res) => {
     //COMPROBAR SI EL USUARIO HA INICIADO SESIÓN
     if (!req.session.token) {
-        return res.status(401).send('Debes iniciar sesión para modificar tu perfil.');
+        return res.redirect('/iniciarSesion?error=Debes%20iniciar%20sesi%C3%B3n%20para%20modificar%20tu%20perfil.');
     }
     try {
         //RECOGER LOS DATOS DEL FORMULARIO
@@ -273,18 +297,14 @@ router.post('/recuperarContrasena', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 
 router.get('/restablecer', (req, res) => {
-
     //RECUPERAR EL TOKEN DEL ENLACE DEL CORREO
     const token = req.query.token;
-
     //COMPROBAR SI EXISTE EL TOKEN
     if (!token) {
-        return res.status(400).send('El enlace de recuperación no es válido.');
+        return res.redirect('/iniciarSesion?error=El%20enlace%20de%20recuperaci%C3%B3n%20no%20es%20v%C3%A1lido.');
     }
-
-    // MOSTRAR EL FORMULARIO
+    //MOSTRAR EL FORMULARIO
     res.render('cliente/restablecerContrasena', {token});
-
 });
 
 router.post('/restablecer', async (req, res) => {
@@ -311,11 +331,10 @@ router.post('/restablecer', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 // ELIMINAR CUENTA
 //////////////////////////////////////////////////////////////////////////////////
-
 router.post('/eliminarCuenta', async (req, res) => {
     //COMPROBAR SI EL USUARIO HA INICIADO SESIÓN
     if (!req.session.token) {
-        return res.status(401).send('Debes iniciar sesión para eliminar tu cuenta.');
+        return res.redirect('/iniciarSesion?error=Debes%20iniciar%20sesi%C3%B3n%20para%20eliminar%20tu%20cuenta.');
     }
     try {
         //RECOGER LA CONTRASEÑA DEL FORMULARIO
@@ -325,10 +344,10 @@ router.post('/eliminarCuenta', async (req, res) => {
         //DESTRUIR LA SESIÓN LOCAL
         req.session.destroy((error) => {
             if (error) {
-                return res.status(500).send('La cuenta se ha eliminado, pero no se ha podido cerrar la sesión local.');
+                return res.redirect('/?error=La%20cuenta%20se%20ha%20eliminado%2C%20pero%20no%20se%20ha%20podido%20cerrar%20la%20sesi%C3%B3n%20local.');
             }
             //ELIMINAR LA COOKIE DE SESIÓN
-            res.clearCookie('connect.sid');
+            res.clearCookie('mesalista.sid');
             // VOLVER A LA PÁGINA PRINCIPAL
             res.redirect('/');
         });
@@ -355,14 +374,16 @@ router.get('/reservar', async (req, res) => {
         res.render('cliente/reservar', {
             fecha: '',
             comensales: 2,
-            configuracion: configuracion
+            configuracion: configuracion,
+            usuarioAutenticado: !!req.session.token
         });
 
         } catch (error) {
         return res.status(error.status || 500).render('cliente/reservar', {
             error: error.message,
             fecha: '',
-            comensales: 2
+            comensales: 2,
+            usuarioAutenticado: !!req.session.token
         });
     }
 });
@@ -385,13 +406,15 @@ router.post('/reservar', async (req, res) => {
             horarios: resultado.times,
             fecha: fecha,
             comensales: comensales,
-            configuracion: configuracion
+            configuracion: configuracion,
+            usuarioAutenticado: !!req.session.token
         });
         } catch (error) {
             return res.status(error.status || 500).render('cliente/reservar', {
                 error: error.message,
                 fecha: fecha,
-                comensales: comensales
+                comensales: comensales,
+                usuarioAutenticado: !!req.session.token
             });
         }
 });
@@ -425,9 +448,12 @@ router.post('/confirmarReserva', async (req, res) => {
 
     //EXIGIR CONSENTIMIENTO SI HA INTRODUCIDO PREFERENCIAS
     if (hayPreferencias && !consentimiento) {
-        return res.status(400).send(
-            'Debes aceptar el consentimiento para indicar opciones de menú o escribir una nota.'
-        );
+        return res.status(400).render('cliente/reservar', {
+            error: 'Debes aceptar el consentimiento para indicar opciones de menú o escribir una nota.',
+            fecha: req.body.fecha,
+            comensales: req.body.comensales,
+            usuarioAutenticado: !!req.session.token
+        });
     }
     //CONSTRUIR LOS DATOS DE LA RESERVA
     const datos = {
@@ -462,13 +488,15 @@ router.post('/confirmarReserva', async (req, res) => {
             reserva: reserva,
             qrImagen: qrImagen,
             fecha: datos.date,
-            comensales: datos.party
+            comensales: datos.party,
+            usuarioAutenticado: !!req.session.token
         });
         } catch (error) {
             return res.status(error.status || 500).render('cliente/reservar', {
                 error: error.message,
                 fecha: datos.date,
-                comensales: datos.party
+                comensales: datos.party,
+                usuarioAutenticado: !!req.session.token
             });
         }
 });
@@ -551,13 +579,15 @@ router.get('/misReservas', async (req, res) => {
         delete req.session.mensaje;
         delete req.session.tipoMensaje;
 
+        const error = req.query.error || null;
         //MOSTRAR LA PAGINA DE MIS RESERVAS
         res.render('cliente/misReservas', {
             reservas: reservas,
             configuracion,
             vinculada: req.query.vinculada,
             mensaje,
-            tipoMensaje
+            tipoMensaje,
+            error
         });
         } catch (error) {
             return res.status(error.status || 500).render('cliente/misReservas', {
@@ -588,7 +618,7 @@ router.get('/modificarReserva/:id', async (req, res) => {
         );
         //COMPROBAR QUE LA RESERVA EXISTE
         if (!reserva) {
-            return res.status(404).send('No se ha encontrado la reserva.');
+            return res.redirect('/misReservas?error=No%20se%20ha%20encontrado%20la%20reserva.');
         }
         //OBTENER LA CONFIGURACION DE LA WEB
         const configuracion = await obtenerConfiguracion(req.ip);
@@ -767,7 +797,12 @@ router.post('/solicitarReservaGrupo', async (req, res) => {
         const nota = req.body.note?.trim() || '';
         //COMPROBAR EL CONSENTIMIENTO PARA ENVIAR LA NOTA
         if (nota && !consentimiento) {
-            return res.status(400).send('Debes aceptar el consentimiento para enviar la nota.');
+            const configuracion = await obtenerConfiguracion(req.ip);
+            return res.status(400).render('cliente/solicitarReservaGrupo', {
+                error: 'Debes aceptar el consentimiento para enviar la nota.',
+                fecha,
+                configuracion
+            });
         }
         //PREPARAR LOS DATOS DE LA SOLICITUD
         const datos = {

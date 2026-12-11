@@ -65,17 +65,21 @@ const QRCode = require('qrcode');
 //ABRIR PAGINA PRINCIPAL DEL TRABAJADOR
 //////////////////////////////////////////////////////////////////////////////////
 router.get('/', (req, res) => {
-    //COMPROBAR SI HA INICIADO SESION
+    const error = req.query.error || null;
+    const mensaje = req.query.mensaje || null;
     if (req.session.panelToken) {
-        //SI ES ADMINISTRADOR, IR A SU PANEL
         if (req.session.panelUser?.role === 'admin') {
             return res.redirect('/admin');
         }
-        //SI ES TRABAJADOR, MOSTRAR SU PAGINA PRINCIPAL
-        return res.render('trabajador/indexSesionIniciada');
+        return res.render('trabajador/indexSesionIniciada', {
+            error,
+            mensaje
+        });
     }
-    //SI NO HA INICIADO SESION, MOSTRAR LA PAGINA PRINCIPAL
-    res.render('trabajador/index');
+    res.render('trabajador/index', {
+        error,
+        mensaje
+    });
 });
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -105,26 +109,36 @@ router.get('/iniciarSesion', (req, res) => {
 });
 
 router.post('/iniciarSesion', async (req, res) => {
-    // RECOGER LAS CREDENCIALES DEL FORMULARIO
+    //RECOGER LAS CREDENCIALES DEL FORMULARIO
     const datos = {
         email: req.body.email,
         password: req.body.password
     };
     try {
-        //INICIAR SESION MEDIANTE LA API
-        const resultado = await iniciarSesion(datos,req.ip);
+        // INICIAR SESION MEDIANTE LA API
+        const resultado = await iniciarSesion(datos, req.ip);
         //GUARDAR EL TOKEN Y LOS DATOS DEL USUARIO EN LA SESION
         req.session.panelToken = resultado.session.token;
         req.session.panelUser = resultado.user;
-        //VOLVER A LA PAGINA PRINCIPAL DEL TRABAJADOR
-        if (resultado.user.role === 'admin') {
-            res.redirect('/admin');
-        } else {
-            res.redirect('/trabajador');
-        }
+        //ESPERAR A QUE LA SESION SE GUARDE
+        req.session.save((error) => {
+            if (error) {
+                return res.status(500).render('trabajador/iniciarSesion', {
+                    error: 'No se ha podido guardar la sesión. Inténtalo de nuevo.',
+                    email: datos.email
+                });
+            }
+            //VOLVER A LA PAGINA CORRESPONDIENTE
+            if (resultado.user.role === 'admin') {
+                res.redirect('/admin');
+            } else {
+                res.redirect('/trabajador');
+            }
+        });
     } catch (error) {
         // MOSTRAR EL ERROR EN EL FORMULARIO
         let mensaje = error.message;
+
         if (error.status === 401) {
             mensaje = 'El correo electrónico o la contraseña son incorrectos.';
         } else if (error.status === 429) {
@@ -154,7 +168,7 @@ router.post('/cerrarSesion', comprobarSesion, async (req, res) => {
         //DESTRUIR LA SESION LOCAL
         req.session.destroy((error) => {
             if (error) {
-                return res.status(500).send('Error al cerrar la sesión');
+                return res.redirect('/trabajador?error=' + encodeURIComponent('No se ha podido cerrar la sesión. Inténtalo de nuevo.'));
             }
             //ELIMINAR LA COOKIE DE SESION
             res.clearCookie('mesalista.sid');
@@ -601,7 +615,10 @@ router.post('/solicitudesGrupo/:id/aceptar', comprobarSesion, async (req, res) =
     let table_ids = req.body.table_ids;
     //COMPROBAR QUE SE HA SELECCIONADO ALGUNA MESA
     if (!table_ids) {
-        return res.status(400).send('Debes seleccionar al menos una mesa.');
+        req.session.mensajeSolicitudesGrupo = 'Debes seleccionar al menos una mesa.';
+        req.session.tipoMensajeSolicitudesGrupo = 'error';
+
+        return res.redirect('/trabajador/solicitudesGrupo');
     }
     //NORMALIZAR LA SELECCION A UN ARRAY
     if (!Array.isArray(table_ids)) {
@@ -740,9 +757,7 @@ router.post('/reservas/:id/anadirComensales', comprobarSesion, async (req, res) 
     const party = Number(req.body.party);
     // Comprobar que el número de comensales sea válido
     if (!Number.isInteger(party) || party <= 0) {
-        return res.status(400).send(
-            'Debes introducir un número válido de comensales.'
-        );
+        return res.redirect('/trabajador/reservas?error=' + encodeURIComponent('Debes introducir un número válido de comensales.'));
     }
     try {
         const resultado = await anadirComensalesReserva(req.session.panelToken, idReserva, party, req.ip);
@@ -832,12 +847,8 @@ router.post('/reservas/:id/mover', comprobarSesion, async (req, res) => {
         const idReserva = Number(req.params.id);
         const idMesa = Number(req.body.table_id);
         const fecha = req.body.date;
-        if (
-            !Number.isInteger(idReserva) || idReserva < 1 ||
-            !Number.isInteger(idMesa) || idMesa < 1 ||
-            !fecha
-        ) {
-            return res.status(400).send('Datos de la reserva no válidos');
+        if (!Number.isInteger(idReserva) || idReserva < 1 || !Number.isInteger(idMesa) || idMesa < 1 || !fecha) {
+            return res.redirect('/trabajador/reservas/' + req.params.id + '/modificarMesas?error=' + encodeURIComponent('Los datos de la reserva no son válidos.'));
         }
         await moverReservaMesa(req.session.panelToken, idReserva, idMesa,req.ip);
         res.redirect(
@@ -856,7 +867,7 @@ router.post('/reservas/:id/mover', comprobarSesion, async (req, res) => {
                 `/trabajador/reservas/${req.params.id}/modificarMesas?date=${encodeURIComponent(fecha)}&error=${encodeURIComponent(error.message)}`
             );
         }
-        res.status(error.status || 500).send(error.message);
+        return res.redirect('/trabajador/reservas?error=' + encodeURIComponent(error.message || 'No se ha podido mover la reserva.'));
     }
 });
 
@@ -879,7 +890,7 @@ router.post('/reservas/:id/unirMesas', comprobarSesion, async (req, res) => {
             idsMesas.some(id => !Number.isInteger(id) || id < 1) ||
             new Set(idsMesas).size !== idsMesas.length
         ) {
-            return res.status(400).send('Datos de las mesas no válidos');
+            return res.redirect('/trabajador/reservas/' + req.params.id + '/modificarMesas?pestana=unir&error=' + encodeURIComponent('Los datos de las mesas no son válidos.'));
         }
         await unirMesasReserva(req.session.panelToken, idReserva, idsMesas,req.ip);
         res.redirect(
@@ -898,7 +909,7 @@ router.post('/reservas/:id/unirMesas', comprobarSesion, async (req, res) => {
                 `/trabajador/reservas/${req.params.id}/modificarMesas?date=${encodeURIComponent(fecha)}&error=${encodeURIComponent(error.message)}`
             );
         }
-        res.status(error.status || 500).send(error.message);
+        return res.redirect('/trabajador/reservas?error=' + encodeURIComponent(error.message || 'No se han podido unir las mesas.'));
     }
 });
 
@@ -910,12 +921,8 @@ router.post('/reservas/:id/separarMesa', comprobarSesion, async (req, res) => {
         const idReserva = Number(req.params.id);
         const idMesa = Number(req.body.table_id);
         const fecha = req.body.date;
-        if (
-            !Number.isInteger(idReserva) || idReserva < 1 ||
-            !Number.isInteger(idMesa) || idMesa < 1 ||
-            !fecha
-        ) {
-            return res.status(400).send('Datos de la reserva o mesa no válidos');
+        if (!Number.isInteger(idReserva) || idReserva < 1 || !Number.isInteger(idMesa) || idMesa < 1 || !fecha) {
+            return res.redirect('/trabajador/reservas/' + req.params.id + '/modificarMesas?pestana=separar&error=' + encodeURIComponent('Los datos de la reserva o de la mesa no son válidos.'));
         }
         await separarMesaReserva(req.session.panelToken, idReserva, idMesa,req.ip);
         res.redirect(
@@ -934,7 +941,7 @@ router.post('/reservas/:id/separarMesa', comprobarSesion, async (req, res) => {
                 `/trabajador/reservas/${req.params.id}/modificarMesas?date=${encodeURIComponent(fecha)}&error=${encodeURIComponent(error.message)}`
             );
         }
-        res.status(error.status || 500).send(error.message);
+        return res.redirect('/trabajador/reservas?error=' + encodeURIComponent(error.message || 'No se ha podido separar la mesa.'));
     }
 });
 
@@ -1035,14 +1042,13 @@ router.post('/sentarClientes', comprobarSesion, async (req, res) => {
         }
         idsMesas = idsMesas.map(Number);
         // Validar los datos
-        if (
-            !Number.isInteger(comensales) ||
-            comensales < 1 ||
-            idsMesas.length === 0 ||
-            idsMesas.some(id => !Number.isInteger(id) || id < 1) ||
-            new Set(idsMesas).size !== idsMesas.length
-        ) {
-            return res.status(400).send('Datos de la reserva no válidos');
+        if (!Number.isInteger(comensales) || comensales < 1 || idsMesas.length === 0 || idsMesas.some(id => !Number.isInteger(id) || id < 1) || new Set(idsMesas).size !== idsMesas.length) {
+            return res.status(400).render('trabajador/consultarMesasLibresAhora', {
+                mesas: null,
+                sala: null,
+                comensales: req.body.comensales,
+                error: 'Los datos de la reserva no son válidos.'
+            });
         }
         const resultado = await sentarClientesSinReserva(req.session.panelToken, comensales, idsMesas,req.ip);
         res.render('trabajador/resultadoSentarClientes', {
@@ -1164,20 +1170,20 @@ router.post('/bloqueos/crear', comprobarSesion, async (req, res) => {
         const todas = req.body.all === 'true';
         //VALIDAR LOS DATOS
         if (!fecha || !desde || !hasta || !motivo) {
-            return res.status(400).send('Faltan datos obligatorios para crear el bloqueo');
+            return res.redirect('/trabajador/bloqueos?error=' + encodeURIComponent('Debes rellenar todos los campos obligatorios.'));
         }
         if (desde >= hasta) {
-            return res.status(400).send('La hora de inicio debe ser anterior a la hora de finalización');
+            return res.redirect('/trabajador/bloqueos?error=' + encodeURIComponent('La hora de inicio debe ser anterior a la hora de finalización.'));
         }
         if (motivo.length > 120) {
-            return res.status(400).send('El motivo no puede superar los 120 caracteres');
+            return res.redirect('/trabajador/bloqueos?error=' + encodeURIComponent('El motivo no puede superar los 120 caracteres.'));
         }
         if (!todas && (
             idsMesas.length === 0 ||
             idsMesas.some(id => !Number.isInteger(id) || id < 1) ||
             new Set(idsMesas).size !== idsMesas.length
         )) {
-            return res.status(400).send('Selecciona al menos una mesa válida');
+            return res.redirect('/trabajador/bloqueos?error=' + encodeURIComponent('Debes seleccionar al menos una mesa válida.'));
         }
         //CREAR EL BLOQUEO
         await crearBloqueo(req.session.panelToken, fecha, desde, hasta, motivo, idsMesas, todas,req.ip);

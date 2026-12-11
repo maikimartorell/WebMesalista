@@ -69,6 +69,15 @@
                 </p>
             </div>
         </section>
+        <h1>Bienvenido a MesaLista</h1>
+        <p>¡Reserva tu mesa!</p>
+        <% if (error) { %>
+            <p class="mensaje"><%= error %></p>
+        <% } %>
+
+        <% if (mensaje) { %>
+            <p class="mensaje"><%= mensaje %></p>
+        <% } %>
 
         <section>
             <div class="fotosMovimiento">
