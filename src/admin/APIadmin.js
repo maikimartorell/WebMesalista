@@ -93,12 +93,16 @@ router.get('/mesas', comprobarAdmin, async (req, res) => {
         //SI LA SESIÓN HA CADUCADO, CERRARLA
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
         //MOSTRAR EL ERROR
-        res.status(error.status || 500).send(error.message);
+        res.status(error.status || 500).render('admin/configurarMesas', {
+            mesas: [],
+            error: error.message,
+            mensaje: null
+        });
     }
 });
 
@@ -118,7 +122,7 @@ router.post('/mesas', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -129,7 +133,11 @@ router.post('/mesas', comprobarAdmin, async (req, res) => {
                 error: error.message
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarMesas', {
+                mesas: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -139,7 +147,7 @@ router.post('/mesas/:id/modificar', comprobarAdmin, async (req, res) => {
     try {
         const idMesa = Number(req.params.id);
         if (!Number.isInteger(idMesa) || idMesa < 1) {
-            return res.status(400).send('Identificador de mesa no válido');
+            throw new Error('Identificador de mesa no válido.');
         }
         const datos = {
             number: Number(req.body.number),
@@ -154,7 +162,7 @@ router.post('/mesas/:id/modificar', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -166,7 +174,11 @@ router.post('/mesas/:id/modificar', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarMesas', {
+                mesas: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -177,14 +189,14 @@ router.post('/mesas/:id/eliminar', comprobarAdmin, async (req, res) => {
         const idMesa = Number(req.params.id);
 
         if (!Number.isInteger(idMesa) || idMesa < 1) {
-            return res.status(400).send('Identificador de mesa no válido');
+            throw new Error('Identificador de mesa no válido.');
         }
         await eliminarMesa(req.session.panelToken, idMesa, req.ip);
         res.redirect('/admin/mesas?eliminada=1');
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -196,7 +208,11 @@ router.post('/mesas/:id/eliminar', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarMesas', {
+                mesas: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -213,7 +229,7 @@ router.post('/mesas/plano', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -225,7 +241,11 @@ router.post('/mesas/plano', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorCarga) {
-            res.status(errorCarga.status || 500).send(errorCarga.message);
+            res.status(errorCarga.status || 500).render('admin/configurarMesas', {
+                mesas: [],
+                error: errorCarga.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -253,11 +273,16 @@ router.get('/horarios', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).send(error.message);
+        res.status(error.status || 500).render('admin/configurarHorario', {
+            franjas: [],
+            diasCerrados: [],
+            error: error.message,
+            mensaje: null
+        });
     }
 });
 
@@ -273,7 +298,7 @@ router.post('/horarios/modificar', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -286,7 +311,12 @@ router.post('/horarios/modificar', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            return res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            return res.status(errorConsulta.status || 500).render('admin/configurarHorario', {
+                franjas: [],
+                diasCerrados: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -303,7 +333,7 @@ router.post('/horarios/cerrar', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -316,7 +346,12 @@ router.post('/horarios/cerrar', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            return res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            return res.status(errorConsulta.status || 500).render('admin/configurarHorario', {
+                franjas: [],
+                diasCerrados: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -333,7 +368,7 @@ router.post('/horarios/abrir', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -346,7 +381,12 @@ router.post('/horarios/abrir', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            return res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            return res.status(errorConsulta.status || 500).render('admin/configurarHorario', {
+                franjas: [],
+                diasCerrados: [],
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -376,11 +416,18 @@ router.get('/configuracion', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
-        res.status(error.status || 500).send(error.message);
+        res.status(error.status || 500).render('admin/configurarServicio', {
+            configuracion: {},
+            rangos: [],
+            opcionesMenu: [],
+            pinConfigurado: false,
+            error: error.message,
+            mensaje: null
+        });
     }
 });
 
@@ -396,7 +443,7 @@ router.post('/configuracion/modificar', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -411,7 +458,14 @@ router.post('/configuracion/modificar', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarServicio', {
+                configuracion: {},
+                rangos: [],
+                opcionesMenu: [],
+                pinConfigurado: false,
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -431,7 +485,7 @@ router.post('/configuracion/menu-opciones', comprobarAdmin, async (req, res) => 
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -446,7 +500,14 @@ router.post('/configuracion/menu-opciones', comprobarAdmin, async (req, res) => 
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarServicio', {
+                configuracion: {},
+                rangos: [],
+                opcionesMenu: [],
+                pinConfigurado: false,
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -473,7 +534,7 @@ router.post('/configuracion/menu-opciones/:id/modificar', comprobarAdmin, async 
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -491,7 +552,14 @@ router.post('/configuracion/menu-opciones/:id/modificar', comprobarAdmin, async 
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarServicio', {
+                configuracion: {},
+                rangos: [],
+                opcionesMenu: [],
+                pinConfigurado: false,
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -511,7 +579,7 @@ router.post('/configuracion/pin-cierre', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -526,7 +594,14 @@ router.post('/configuracion/pin-cierre', comprobarAdmin, async (req, res) => {
                 mensaje: null
             });
         } catch (errorConsulta) {
-            res.status(errorConsulta.status || 500).send(errorConsulta.message);
+            res.status(errorConsulta.status || 500).render('admin/configurarServicio', {
+                configuracion: {},
+                rangos: [],
+                opcionesMenu: [],
+                pinConfigurado: false,
+                error: errorConsulta.message,
+                mensaje: null
+            });
         }
     }
 });
@@ -549,7 +624,7 @@ router.get('/estadisticas', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -578,7 +653,7 @@ router.get('/clientes', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -609,7 +684,7 @@ router.get('/personal', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -635,7 +710,7 @@ router.post('/personal/crear', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
@@ -677,7 +752,7 @@ router.post('/personal/:id/modificar', comprobarAdmin, async (req, res) => {
     } catch (error) {
         if (error.status === 401) {
             return req.session.destroy(() => {
-                res.clearCookie('connect.sid');
+                res.clearCookie('mesalista.sid');
                 res.redirect('/trabajador/iniciarSesion');
             });
         }
