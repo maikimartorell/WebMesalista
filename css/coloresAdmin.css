@@ -44,12 +44,13 @@
 }
 
 /* CAMPOS DE FORMULARIO */
-.paginaAdmin .datos input,
-.paginaAdmin .datos select,
-.paginaAdmin .datos textarea {
+.paginaAdmin input,
+.paginaAdmin select,
+.paginaAdmin textarea {
     background-color: #EAF0F2;
     border: 1px solid #A8BEC4;
     color: #263F47;
+    border-radius: 1rem;
 }
 
 /* BOTONES DE FORMULARIOS Y TARJETAS */
@@ -58,6 +59,10 @@
     background-color: #294854;
     border: 1px solid #203B45;
     color: #F5F0E8;
+}
+
+.paginaAdmin .datos{
+    border-top: 1px solid #A8BEC4;
 }
 
 /* PIE DE PÁGINA */

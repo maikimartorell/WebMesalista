@@ -71,5 +71,11 @@ max-width: 600px;
     .tarjeta .botones form,
     .tarjeta .botones button{
         width: 100%;
-    }
+        
 }
+    }
+
+/*
+.tarjeta form{
+    margin-bottom: 1rem;
+}*/
