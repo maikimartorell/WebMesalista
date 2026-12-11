@@ -57,6 +57,14 @@
                 <a href="/reservar">
                     <button type="button">Reserva tu mesa</button>
                 </a>
+
+                <% if (error) { %>
+                    <p class="mensaje"><%= error %></p>
+                <% } %>
+
+                <% if (mensaje) { %>
+                    <p class="mensaje"><%= mensaje %></p>
+                <% } %>
             </div>
         </section>
 
@@ -69,8 +77,7 @@
                 </p>
             </div>
         </section>
-        <h1>Bienvenido a MesaLista</h1>
-        <p>¡Reserva tu mesa!</p>
+
         <% if (error) { %>
             <p class="mensaje"><%= error %></p>
         <% } %>

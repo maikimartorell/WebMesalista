@@ -39,17 +39,14 @@
         <section class="bienv">
             <h1>Bienvenido al área de trabajadores y administradores de MesaLista</h1>
             <p>Accede al panel de gestión del restaurante.</p>
+            <% if (error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
+            <% if (mensaje) { %>
+                <p class="mensaje"><%= mensaje %></p>
+            <% } %>
         </section>
 
-        <h1>Bienvenido al área de trabajadores y administradores de MesaLista</h1>
-        <p>Accede al panel de gestión del restaurante.</p>
-        <% if (error) { %>
-            <p class="mensaje"><%= error %></p>
-        <% } %>
-
-        <% if (mensaje) { %>
-            <p class="mensaje"><%= mensaje %></p>
-        <% } %>
         <section>
             <div class="fotosMovimiento">
                 <img src="/imagenes/bar-and-back-bar.jpg" alt="Barra del restaurante">
