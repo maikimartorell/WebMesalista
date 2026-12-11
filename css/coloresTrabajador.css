@@ -51,7 +51,12 @@
     border: 1px solid #A8B9A5;
     color: #354A38;
 }
-.datos{
+
+.paginaTrabajador .datos textarea {
+    border-radius: 1rem;
+}
+
+.paginaTrabajador .datos{
     border-top: 1px solid #C2D0BE; 
 }
 
@@ -61,6 +66,10 @@
     background-color: #536A56;
     border: 1px solid #435846;
     color: #F5F0E8;
+}
+
+.bot{
+    margin-bottom: 1rem;
 }
 
 /* PIE DE PÁGINA */

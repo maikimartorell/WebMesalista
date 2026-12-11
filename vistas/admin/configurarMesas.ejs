@@ -58,7 +58,7 @@
         </section>
 
         <!-- CREAR UNA MESA -->
-                <h2>Crear una mesa</h2>
+                
                 <% if (typeof mensaje !== 'undefined' && mensaje) { %>
                     <p class="mensaje-mesa exito"><%= mensaje %></p>
                 <% } %>
@@ -67,6 +67,7 @@
                 <% } %>
                 <section class="centro">
                         <div class="tarjeta">
+                            <h2>Crear una mesa</h2>
                             <div class="datos">
                                 <form action="/admin/mesas" method="POST" class="formulario-ancho">                                    
                                     <label for="number">Número de la mesa</label>
@@ -250,7 +251,7 @@
             <div class="tarjeta">
                 <h2>Modificar mesa</h2>
                 <div class="datos">  
-                    <p id="identificadorMesaModificar"></p>
+                    <p id="identificadorMesaModificar" style="display: none;"></p>
                     <form id="formularioModificarMesa" method="POST">
                         <label for="modificarNumber">Número de mesa</label>
                         <input type="number" id="modificarNumber" name="number" min="1" required>                    
