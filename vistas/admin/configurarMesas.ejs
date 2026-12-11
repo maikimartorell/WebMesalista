@@ -230,15 +230,17 @@
                                 <td> <%= mesa.join_only ? 'Auxiliar' : 'Normal' %> </td>
                                 <td> <%= mesa.active ? 'Activa' : 'Inactiva' %> </td>
                                 <td>
-                                    <button type="button" data-mesa-id="<%= mesa.id %>">
-                                        Ver información
-                                    </button>
-                                    <button type="button" data-modificar-mesa-id="<%= mesa.id %>">
-                                        Modificar
-                                    </button>
-                                    <form action="/admin/mesas/<%= mesa.id %>/eliminar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta mesa? Esta acción no se puede deshacer.');">
-                                        <button type="submit">Eliminar</button>
-                                    </form>
+                                    <div class="botonesPequeños">
+                                        <button type="button" data-mesa-id="<%= mesa.id %>">
+                                            Ver información
+                                        </button>
+                                        <button type="button" data-modificar-mesa-id="<%= mesa.id %>">
+                                            Modificar
+                                        </button>
+                                        <form action="/admin/mesas/<%= mesa.id %>/eliminar" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta mesa? Esta acción no se puede deshacer.');">
+                                            <button type="submit">Eliminar</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         <% }) %>
