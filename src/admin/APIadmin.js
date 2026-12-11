@@ -539,12 +539,7 @@ router.get('/estadisticas', comprobarAdmin, async (req, res) => {
     try {
         const desde = req.query.desde || '';
         const hasta = req.query.hasta || '';
-        const resultado = await consultarEstadisticas(
-            req.session.panelToken,
-            desde,
-            hasta,
-            req.ip
-        );
+        const resultado = await consultarEstadisticas(req.session.panelToken, desde, hasta, req.ip);
         res.render('admin/consultarEstadisticas', {
             estadisticas: resultado,
             desde: desde,

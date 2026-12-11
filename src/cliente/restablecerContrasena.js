@@ -1,4 +1,4 @@
-async function restablecerContrasena(token, password) {
+async function restablecerContrasena(token, password,ip) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
 
@@ -8,7 +8,8 @@ async function restablecerContrasena(token, password) {
         {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify({
                 token,

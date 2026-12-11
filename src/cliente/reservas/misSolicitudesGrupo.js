@@ -2,7 +2,7 @@
 //FUNCION obtenerMisSolicitudesGrupo QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PODER REVISAR LAS SOLICITUDES DE GRUPO QUE HE REALIZADO
-async function obtenerMisSolicitudesGrupo(token) {
+async function obtenerMisSolicitudesGrupo(token,ip) {
 
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
@@ -13,7 +13,8 @@ async function obtenerMisSolicitudesGrupo(token) {
         {
             method: 'GET',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             }
         }
     );

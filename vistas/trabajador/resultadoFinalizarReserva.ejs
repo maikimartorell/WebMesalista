@@ -48,6 +48,9 @@
             <div class="titulo">
                 <h1>¡Reserva finalizada correctamente!</h1>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="mensaje"><%= error %></p>
+            <% } %>
             <div class="tarjeta">
                 <h2 class="bienvenida">
                     La API ha confirmado que la reserva ha terminado.

@@ -2,14 +2,15 @@
 //FUNCION vincularReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE AÑADIR PERSONAS A UNA RESERVA QUE YA ESTA EN CURSO, POR EJ EN UNA RESERVA DE 3 PERSONAS DE REPENTE LLEGAN 4
-async function cancelarReserva(token, idReserva, refund = true) {
+async function cancelarReserva(token, idReserva, refund = true,ip) {
     const respuesta = await fetch(
         `${process.env.API_URL}/api/v1/panel/reservations/${idReserva}/cancel`,
         {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify({ refund })
         }

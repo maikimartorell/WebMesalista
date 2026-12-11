@@ -43,6 +43,11 @@
                 <h1>Crear reserva presencial</h1>
                 <p>Introduce la fecha y el número de comensales para consultar las horas disponibles.</p>
             </div>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="tarjeta">
+                    <p><strong>Error:</strong> <%= error %></p>
+                </div>
+            <% } %>
             <% if (configuracion) { %>
                 <!-- CONSULTAR DISPONIBILIDAD -->
                 <div class="tarjeta">
@@ -125,12 +130,6 @@
                     <% } %>
                 </div>
 
-            <% } %>
-            <!-- MENSAJE DE ERROR -->
-            <% if (typeof error !== 'undefined' && error) { %>
-                <div class="tarjeta">
-                    <p><strong>Error:</strong> <%= error %></p>
-                </div>
             <% } %>
         </section>
     </main>

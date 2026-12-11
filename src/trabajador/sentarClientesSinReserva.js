@@ -2,14 +2,15 @@
 //FUNCION vincularReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE ASIGNAR UNA MESA A CLIENTES QUE LLEGAN SIN RESERVA
-async function sentarClientesSinReserva(token, comensales, idsMesas) {
+async function sentarClientesSinReserva(token, comensales, idsMesas,ip) {
     const respuesta = await fetch(
         `${process.env.API_URL}/api/v1/panel/walkin`,
         {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-Forwarded-For': ip
             },
             body: JSON.stringify({
                 party: comensales,

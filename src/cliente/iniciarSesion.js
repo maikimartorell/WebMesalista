@@ -1,16 +1,18 @@
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION REGISTRARUSUARIO QUE UTILIZARÁ SERVIDOR.JS
-async function iniciarSesion(datos){
+async function iniciarSesion(datos,ip){
 
     //DIRECCION DE LA API DEL SERVIDOR MESALISTA????
     const API_URL = process.env.API_URL;
-
     //ENVIAMOS LOS DATOS AL SERVIDOR
     const respuesta = await fetch(
-        `${API_URL}/api/v1/auth/login` ,
+        `${API_URL}/api/v1/auth/login`,
         {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Forwarded-For': ip
+            },
             body: JSON.stringify(datos)
         }
     );

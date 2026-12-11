@@ -1,6 +1,6 @@
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION REGISTRARUSUARIO QUE UTILIZARÁ SERVIDOR.JS
-async function registrarUsuario(datos) {
+async function registrarUsuario(datos,ip) {
 
     // Dirección de la API de MesaLista
     const API_URL = process.env.API_URL;
@@ -14,7 +14,8 @@ async function registrarUsuario(datos) {
             method: 'POST',
             //CON HEADERS LE INDICAMOS AL SERVIDOR QUE VAMOS A ENVIAR LOS DATOS EN FORMATO JSON
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-Forwarded-For': ip
             },
             //CONVERTIMOS EL OBJETO JAVASCRIPT EN UN TEXTO JSON
             body: JSON.stringify(datos)

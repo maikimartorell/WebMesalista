@@ -2,14 +2,15 @@
 //FUNCION cancelarReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE CANCELAR RESERVAS A UN USUARIO
-async function cancelarReserva(token, id) {
+async function cancelarReserva(token, id,ip) {
     const API_URL = process.env.API_URL;
     const respuesta = await fetch(
         `${API_URL}/api/v1/reservations/${encodeURIComponent(id)}/cancel`,
         {
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'X-Forwarded-For': ip
             }
         }
     );

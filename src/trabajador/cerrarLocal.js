@@ -2,7 +2,7 @@
 //FUNCION cerrarLocal QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE CERRAR EL LOCAL
-async function cerrarLocal(token, pin) {
+async function cerrarLocal(token, pin,ip) {
     //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
     const API_URL = process.env.API_URL;
     //ENVIAR LA PETICIÓN PARA CERRAR EL LOCAL
@@ -10,7 +10,8 @@ async function cerrarLocal(token, pin) {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'X-Forwarded-For': ip
         },
         body: JSON.stringify({ pin })
     });
