@@ -73,7 +73,24 @@ max-width: 600px;
         width: 100%;
         
 }
-    }
+}
+
+.menuTrabajador{
+    max-width: 1000px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+}
+
+.menuTrabajador .titulo,
+.menuTrabajador .mensaje{
+    grid-column: 1 / -1;
+}
+
+.menuTrabajador h5{
+    display: none;
+}
+
 
 /*
 .tarjeta form{
