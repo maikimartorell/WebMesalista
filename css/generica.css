@@ -112,11 +112,12 @@ textarea, select {
     border-radius: 1rem;
     font-family: inherit;
     box-sizing: border-box;
-    padding: 0.75rem;
+    padding: 0.5rem;
 }
 
 textarea{
     width: 100%;
+    padding: 0.75rem;
 }
 /* AÑADIDO: centra los botones (arregla el botón de Registrarse) */
 .datos .botones{
