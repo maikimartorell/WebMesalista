@@ -1,9 +1,11 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION cerrarDia QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE AL ADMIN CONSULTAR ESTADISTICAS DE LAS RESERVAS DEL RESTAURANTE
 async function consultarEstadisticas(token, desde, hasta, ip) {
-    const API_URL = process.env.API_URL;
     const parametros = new URLSearchParams();
     if (desde) {
         parametros.append('from', desde);

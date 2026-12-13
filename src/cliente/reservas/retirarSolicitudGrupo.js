@@ -1,10 +1,11 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION obtenerMisSolicitudesGrupo QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PODER REVISAR LAS SOLICITUDES DE GRUPO QUE HE REALIZADO
 async function retirarSolicitudGrupo(token, id,ip) {
-    //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
     //ENVIAR PETICIÓN POST PARA RETIRAR LA SOLICITUD DE GRUPO
     const respuesta = await fetch(
         `${API_URL}/api/v1/group-requests/${encodeURIComponent(id)}/cancel`,

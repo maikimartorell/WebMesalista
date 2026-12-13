@@ -1,12 +1,11 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION solicitarReservaGrupo QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE  SOLICITAR RESERVAS DE GRUPO
 async function solicitarReservaGrupo(token, datos,ip) {
-
-    //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
-
     //ENVIAR PETICIÓN POST PARA SOLICITAR UNA RESERVA DE GRUPO
     const respuesta = await fetch(
         `${API_URL}/api/v1/group-requests`,

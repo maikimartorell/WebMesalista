@@ -1,10 +1,9 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CERRAR SESIÓN
 async function cerrarSesion(token,ip) {
-
-    // DIRECCION DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
-
-    // ENVIAR PETICION POST PARA CERRAR SESION
+    //ENVIAR PETICION POST PARA CERRAR SESION
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/logout`,
         {
@@ -15,7 +14,7 @@ async function cerrarSesion(token,ip) {
             }
         }
     );
-    // LEER LA RESPUESTA DE LA API
+    //LEER LA RESPUESTA DE LA API
     const resultado = await respuesta.json();
     // COMPROBAR SI SE HA PRODUCIDO UN ERROR
     if (!respuesta.ok) {

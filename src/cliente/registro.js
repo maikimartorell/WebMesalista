@@ -1,11 +1,10 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION REGISTRARUSUARIO QUE UTILIZARÁ SERVIDOR.JS
 async function registrarUsuario(datos,ip) {
-
-    // Dirección de la API de MesaLista
-    const API_URL = process.env.API_URL;
-
-    // Enviar los datos al servidor
+    //Enviar los datos al servidor
     //CON FETCH() ENVIAMOS UNA PETICIÓN AL SERVIDOR ORIGINAL NO A SERVIDOR.JS
     const respuesta = await fetch(
         //URL DE LA API PARA REGISTRO
@@ -26,7 +25,7 @@ async function registrarUsuario(datos,ip) {
     //TAMBIEN LEEMOS LA RESPUESTA
     const resultado = await respuesta.json();
 
-    // Comprobar si el registro ha sido correcto
+    //Comprobar si el registro ha sido correcto
     if (!respuesta.ok) {
         const error = new Error(
             resultado.error?.message || 'Error al registrar el usuario'

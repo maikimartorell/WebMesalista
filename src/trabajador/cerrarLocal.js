@@ -1,10 +1,11 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION cerrarLocal QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE CERRAR EL LOCAL
 async function cerrarLocal(token, pin,ip) {
-    //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
     //ENVIAR LA PETICIÓN PARA CERRAR EL LOCAL
     const respuesta = await fetch(`${API_URL}/api/v1/panel/close`, {
         method: 'POST',

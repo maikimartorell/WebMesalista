@@ -1,9 +1,11 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION cerrarDia QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE AL ADMIN CREAR UNA NUEVA OPCION DE MENU, POR EJ VEGETARIANO, VEGANO...
 async function anadirOpcionMenu(token, nombre, ip) {
-    const API_URL = process.env.API_URL;
     const respuesta = await fetch(`${API_URL}/api/v1/admin/menu-options`, {
         method: 'POST',
         headers: {

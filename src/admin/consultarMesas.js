@@ -1,20 +1,21 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION cerrarLocal QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE AL ADMIN COMSULTAR LAS MESAS QUE HAY ACTUALMENTE
 async function consultarMesas(token, ip) {
 
-    // DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
 
-    // PREPARAR LAS CABECERAS DE LA PETICIÓN
+    //PREPARAR LAS CABECERAS DE LA PETICIÓN
     const cabeceras = {
         'Authorization': `Bearer ${token}`,
         //AÑADIMOS LA IP DEL NAVEGDOR PQ EL SERVIDOR LO CONTEMPLA
         'X-Forwarded-For': ip
     };
 
-    // ENVIAR PETICIÓN GET PARA CONSULTAR LAS MESAS
+    //ENVIAR PETICIÓN GET PARA CONSULTAR LAS MESAS
     const respuesta = await fetch(
         `${API_URL}/api/v1/admin/tables`,
         {
@@ -22,22 +23,18 @@ async function consultarMesas(token, ip) {
             headers: cabeceras
         }
     );
-
-    // LEER LA RESPUESTA DE LA API
+    //LEER LA RESPUESTA DE LA API
     const resultado = await respuesta.json();
 
-    // COMPROBAR SI SE HA PRODUCIDO UN ERROR
+    //COMPROBAR SI SE HA PRODUCIDO UN ERROR
     if (!respuesta.ok) {
         const error = new Error(
             resultado.error?.message || 'Error al consultar las mesas'
         );
-
         error.status = respuesta.status;
         error.code = resultado.error?.code;
-
         throw error;
     }
-
     return resultado;
 }
 

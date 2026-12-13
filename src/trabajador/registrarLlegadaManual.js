@@ -1,7 +1,8 @@
-//FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA ACEPTAR RESERVAS MANUALMENTE
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
 
+//FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA ACEPTAR RESERVAS MANUALMENTE
 async function registrarLlegadaManual(token, idReserva, early = false,ip) {
-    const API_URL = process.env.API_URL;
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/reservations/${idReserva}/arrive`,
         {

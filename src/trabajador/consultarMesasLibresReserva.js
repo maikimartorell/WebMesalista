@@ -1,10 +1,13 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION vincularReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE VER QUE MESAS LIBRES HAY PARA VER SI PUEDE CAMBIAR DE MESA A UNA RESERVA
 async function consultarMesasLibresReserva(token, idReserva,ip) {
     const respuesta = await fetch(
-        `${process.env.API_URL}/api/v1/panel/reservations/${idReserva}/free-tables`,
+        `${API_URL}/api/v1/panel/reservations/${idReserva}/free-tables`,
         {
             method: 'GET',
             headers: {

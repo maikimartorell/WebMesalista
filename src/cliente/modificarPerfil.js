@@ -1,6 +1,7 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 async function actualizarPerfil(token, datos,ip) {
-    //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
     //ENVIAR PETICIÓN PATCH PARA MODIFICAR EL PERFIL
     const respuesta = await fetch(
         `${API_URL}/api/v1/me`,

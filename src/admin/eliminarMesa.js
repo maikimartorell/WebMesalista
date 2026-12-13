@@ -1,9 +1,11 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION cerrarLocal QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE AL ADMIN ELIMINAR MESAS
 async function eliminarMesa(token, idMesa, ip) {
-    const API_URL = process.env.API_URL;
     const cabeceras = {
         'Authorization': `Bearer ${token}`,
         'X-Forwarded-For': ip
