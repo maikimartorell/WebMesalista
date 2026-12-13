@@ -148,8 +148,11 @@
                     <% }); %>
                 </div>
             </section>
+
+            <br>
+
             <!-- FICHA CON LA INFORMACIÓN DE LA MESA SELECCIONADA -->
-            <section class="ficha-mesa" id="fichaMesa">
+            <section class="tarjeta fichaMesa" id="fichaMesa">
                 <h2>Información de la mesa</h2>
                 <p class="sin-datos"> Selecciona una mesa del plano para consultar su información. </p>
             </section>
@@ -166,7 +169,7 @@
             <p>© 2026 MesaLista. Todos los derechos reservados.</p>
         </div>
     </footer>
-    <script src="/src/cliente/index.js"></script>
+
     <script>
         //RECUPERAR LOS DATOS DE TODAS LAS MESAS
         const mesas = <%- JSON.stringify(sala ? sala.tables : []).replace(/</g, '\\u003c') %>;
