@@ -77,13 +77,13 @@ router.get('/', (req, res) => {
 //REGISTRARSE
 //////////////////////////////////////////////////////////////////////////////////
 
-// Mostrar la página de registro PARA CUANDO EL USUARIO QUIERE ENTRAR EN REGISTRO
+//Mostrar la página de registro PARA CUANDO EL USUARIO QUIERE ENTRAR EN REGISTRO
 router.get('/registro', (req, res) => {
   //LO UNICO QUE HACE ES EJECUTAR registro.ejs Y MANDAR AL CLIENTE EL HTML RESULTANTE
     res.render('cliente/registro');
 });
 
-// Recibir los datos del formulario RECIBIR LOS DATOS QUE ENVIA EL USUARIO PARA REGISTRARSE (de registro.ejs)
+//RECIBIR LOS DATOS QUE ENVIA EL USUARIO PARA REGISTRARSE (de registro.ejs)
 router.post('/registro', async (req, res) => {
     //RECOGEMOS LOS DATOS DEL FORMULARIO ENVIADO POR EL USUARIO
     const datos = {
