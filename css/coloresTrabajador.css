@@ -35,21 +35,6 @@
         border: none;
     }
 }
-.menuTrabajador{
-    max-width: 1000px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 1.5rem;
-}
-
-.menuTrabajador .titulo,
-.menuTrabajador .mensaje{
-    grid-column: 1 / -1;
-}
-
-.menuTrabajador h5{
-    display: none;
-}
 
 .bienv{
     text-align: center;
@@ -68,6 +53,10 @@
     color: #66534D;
     line-height: 1.7;
     margin: 0;
+}
+
+.fotosMovimiento img{
+    border: 1px solid #435846;
 }
 
 /* TARJETAS */
