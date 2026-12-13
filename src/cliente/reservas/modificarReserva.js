@@ -5,7 +5,7 @@ const { API_URL } = require('../../configuracion');
 //FUNCION modificarReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE MODIFICAR RESERVAS A UN USUARIO
-async function modificarReserva(token, id, datos) {
+async function modificarReserva(token, id, datos,ip) {
     const respuesta = await fetch(
         `${API_URL}/api/v1/reservations/${encodeURIComponent(id)}`,
         {
