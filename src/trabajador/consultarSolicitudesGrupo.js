@@ -1,7 +1,8 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CONSULTAR LAS SOLICITUDES DE GRUPOS GRANDES HECHAS POR LOS CLIENTES
 async function consultarSolicitudesGrupo(token,ip) {
-    // DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
     //CONSULTAR LAS SOLICITUDES DE RESERVAS DE GRUPO
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/group-requests`,

@@ -1,7 +1,8 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CONSULTAR LAS MESAS DISPONIBLES PARA UNA SOLICITUD DE RESERVA DE GRUPO GRANDE
 async function aceptarSolicitudGrupo(token, idSolicitud, table_ids, reply,ip) {
-    //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
     //PREPARAR LOS DATOS DE LA ACEPTACIÓN
     const datos = {
         table_ids: table_ids

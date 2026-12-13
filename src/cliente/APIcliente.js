@@ -1,3 +1,6 @@
+//res y req son objetos de Express!!!
+//req tiene las siguientes propiedades: .body, .params, .query, .headers, .ip, .session
+
 const express = require('express');
 const router = express.Router();
 
@@ -82,7 +85,6 @@ router.get('/registro', (req, res) => {
 
 // Recibir los datos del formulario RECIBIR LOS DATOS QUE ENVIA EL USUARIO PARA REGISTRARSE (de registro.ejs)
 router.post('/registro', async (req, res) => {
-
     //RECOGEMOS LOS DATOS DEL FORMULARIO ENVIADO POR EL USUARIO
     const datos = {
         name: req.body.name,

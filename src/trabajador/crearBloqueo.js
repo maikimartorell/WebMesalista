@@ -1,10 +1,11 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION crearBloqueo QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE PERMITE BLOQUEAR MESAS DEL RESTAURANTE
 async function crearBloqueo(token, fecha, desde, hasta, motivo, idsMesas, todas,ip) {
-    //DIRECCION DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
     //CONSTRUIR EL CUERPO DE LA PETICION
     const datos = {
         date: fecha,

@@ -359,7 +359,6 @@ router.get('/consultarDisponibilidadMesas', comprobarSesion, async (req, res) =>
         try {
             configuracion = await obtenerConfiguracion(req.ip);
         } catch (errorConfiguracion) {
-            console.error('Error al recuperar la configuración:', errorConfiguracion);
         }
         //MOSTRAR EL ERROR
         return res.status(error.status || 500).render('trabajador/crearReservaPresencial', {

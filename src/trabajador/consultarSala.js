@@ -1,7 +1,8 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA CONSULTAR LAS MESAS DISPONIBLES EN LA SALA ACTUALMENTE
 async function consultarSala(token, ip) {
-    //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
     //CABECERAS DE LA PETICIÓN
     const cabeceras = {
         'Authorization': `Bearer ${token}`,

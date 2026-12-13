@@ -1,9 +1,11 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION vincularReserva QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE PERMITE AÑADIR PERSONAS A UNA RESERVA QUE YA ESTA EN CURSO, POR EJ EN UNA RESERVA DE 3 PERSONAS DE REPENTE LLEGAN 4
 async function anadirComensalesReserva(token, idReserva, party,ip) {
-    const API_URL = process.env.API_URL;
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/reservations/${idReserva}/party`,
         {

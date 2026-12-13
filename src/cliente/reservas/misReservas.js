@@ -1,10 +1,11 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION obtenerMisReservas QUE UTILIZARÁ SERVIDOR.JS
 
 //ESTA CLASE TE DEVUELVE TODAS LAS RESERVAS TIENE EL USUARIO
 async function obtenerMisReservas(token,ip) {
-    const API_URL = process.env.API_URL;
-
     const respuesta = await fetch(
         `${API_URL}/api/v1/reservations`,
         {

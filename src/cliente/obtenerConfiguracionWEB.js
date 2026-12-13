@@ -1,7 +1,9 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION obtenerConfiguracion QUE UTILIZARÁ SERVIDOR.JS
 async function obtenerConfiguracion(ip) {
-    const API_URL = process.env.API_URL;
     const cabeceras = {
         'X-Forwarded-For': ip
     };

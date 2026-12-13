@@ -1,10 +1,9 @@
+//DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
+const { API_URL } = require('../configuracion');
+
 //FUNCION UTILIZADA EN APItrabajador.js PARA QUE EL TRABAJADOR PUEDA INICIAR SESION
 async function iniciarSesion(datos,ip) {
-
-    // DIRECCION DE LA API DEL SERVIDOR MESALISTA
-    const API_URL = process.env.API_URL;
-
-    // ENVIAR PETICION POST PARA INICIAR SESION
+    //ENVIAR PETICION POST PARA INICIAR SESION
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/login`,
         {
@@ -16,9 +15,9 @@ async function iniciarSesion(datos,ip) {
             body: JSON.stringify(datos)
         }
     );
-    // LEER LA RESPUESTA DE LA API
+    //LEER LA RESPUESTA DE LA API
     const resultado = await respuesta.json();
-    // COMPROBAR SI SE HA PRODUCIDO UN ERROR
+    //COMPROBAR SI SE HA PRODUCIDO UN ERROR
     if (!respuesta.ok) {
         const error = new Error(
             resultado.error?.message || 'Error al iniciar sesión'
