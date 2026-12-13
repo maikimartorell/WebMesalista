@@ -20,17 +20,14 @@ async function registrarUsuario(datos,ip) {
             body: JSON.stringify(datos)
         }
     );
-
     // Leer la respuesta del servidor AWAIT PERMITE ESPERAR A QUE LLEGUE LA RESPUESTA DEL SERVIDOR ANTES DE CONTINUAR
     //TAMBIEN LEEMOS LA RESPUESTA
     const resultado = await respuesta.json();
-
     //Comprobar si el registro ha sido correcto
     if (!respuesta.ok) {
         const error = new Error(
             resultado.error?.message || 'Error al registrar el usuario'
         );
-
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;

@@ -49,17 +49,9 @@
             <!-- MENSAJES -->
             <% if (mensaje) { %>
                 <% if (tipoMensaje === 'exito') { %>
-                    <div class="tarjeta">
-                        <p role="status">
-                            <strong><%= mensaje %></strong>
-                        </p>
-                    </div>
+                        <p class="mensaje"><%= mensaje %></p>
                 <% } else { %>
-                    <div class="tarjeta">
-                        <p role="alert">
-                            <strong>Error: <%= mensaje %></strong>
-                        </p>
-                    </div>
+                        <p class="mensaje">Error: <%= mensaje %></p>
                 <% } %>
             <% } %>
             <!-- RESULTADOS -->
