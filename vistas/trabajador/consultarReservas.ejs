@@ -155,8 +155,10 @@
                         <h3>Ticket</h3>
                         <p><strong>¿Tiene ticket?</strong> <%= reserva.has_ticket ? 'Sí' : 'No' %></p>
                         <% if (reserva.has_ticket) { %>
-                            <p>
-                                <a href="/trabajador/reservas/<%= reserva.id %>/ticket"> Ver ticket y código QR </a>
+                            <p class="botones">
+                                <a href="/trabajador/reservas/<%= reserva.id %>/ticket">
+                                    <button type="button">Ver ticket y código QR</button>
+                                </a>
                             </p>
                         <% } %>
                         <hr>
