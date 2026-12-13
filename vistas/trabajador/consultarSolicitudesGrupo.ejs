@@ -63,8 +63,8 @@
                 <% } %>
             <% } %>
             <!-- RESULTADOS -->
-            
-                <h2>Resultados de la consulta</h2>
+                    
+            <h2>Resultados de la consulta</h2>
             
             <% if (solicitudes.length === 0) { %>
                 <p>No hay solicitudes de reservas de grupo.</p>
@@ -72,7 +72,8 @@
                     <p> Total de solicitudes encontradas: <strong><%= solicitudes.length %></strong> </p>
                 <h5> </h5>
                 <!-- RECORRER TODAS LAS SOLICITUDES -->
-                <% solicitudes.forEach(solicitud => { %>
+                
+                <% [...solicitudes].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).forEach(solicitud => { %>
                     <div class="tarjeta">
                         <h2>Solicitud #<%= solicitud.id %></h2>
                         <!-- DATOS DEL CLIENTE -->
@@ -168,7 +169,6 @@
         </div>
     </footer>
 
-    <script src="/src/cliente/index.js"></script>
 </body>
 
 </html>
