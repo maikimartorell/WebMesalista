@@ -94,6 +94,7 @@
                                 <form action="/solicitarReservaGrupo" method="POST">
                                     <input type="hidden" name="fecha" value="<%= fecha %>">
                                     <label for="hora">Hora:</label>
+                                    <br>
                                     <select id="hora" name="hora" required>
                                         <option value="">Selecciona una hora</option>
                                         <% horarios.forEach(hora => { %>
@@ -130,15 +131,15 @@
                             <% } %>
                         <% } %>
                     <% } %>
-                    <br>
-                    <h5> </h5>
-                    <div class="botones">
-                        <a href="/">
-                            <button type="button">Volver al inicio</button>
-                        </a>
-                    </div>
+                    
                 </div>
-        </div>
+            </div>
+            <br><br>
+            <div class="botones">
+                <a href="/">
+                    <button type="button">Volver al inicio</button>
+                </a>
+            </div>
         </section>
     </main>
 

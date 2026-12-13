@@ -89,11 +89,11 @@
                                 <h3>Datos del cliente</h3>
                                 <label for="name">Nombre:</label>
                                 <br>
-                                <input type="text" id="name" name="name" value="<%= (typeof datos !== 'undefined' && datos) ? datos.name : '' %>" required>
+                                <input type="text" id="name" name="name" value="<%= (typeof datos !== 'undefined' && datos) ? datos.name : '' %>" placeholder="Introduce el nombre del cliente" required>
                                 <br><br>
                                 <label for="phone">Teléfono:</label>
                                 <br>
-                                <input type="tel" id="phone" name="phone" value="<%= (typeof datos !== 'undefined' && datos) ? datos.phone : '' %>" required>
+                                <input type="tel" id="phone" name="phone" value="<%= (typeof datos !== 'undefined' && datos) ? datos.phone : '' %>" placeholder="Introduce el número de teléfono del cliente" required>
                                 <hr>
                                 <br>
                                 <!-- OPCIONES ADICIONALES -->
