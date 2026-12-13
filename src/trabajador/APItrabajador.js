@@ -979,7 +979,7 @@ router.post('/reservas/:id/cancelar', comprobarSesion, async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //Mostrar el formulario para sentar clientes sin reserva
 router.get('/sentarClientes', comprobarSesion, (req, res) => {
-    res.render('trabajador/consultarMesasLibresAhora', {
+    res.render('trabajador/sentarClientesSinReserva', {
         mesas: null,
         sala: null,
         comensales: null,
@@ -995,7 +995,7 @@ router.get('/consultarMesasLibresAhora', comprobarSesion, async (req, res) => {
     try {
         const comensales = Number(req.query.comensales);
         if (!Number.isInteger(comensales) || comensales < 1) {
-            return res.render('trabajador/consultarMesasLibresAhora', {
+            return res.render('trabajador/sentarClientesSinReserva', {
                 mesas: null,
                 sala: null,
                 comensales: req.query.comensales,
@@ -1006,7 +1006,7 @@ router.get('/consultarMesasLibresAhora', comprobarSesion, async (req, res) => {
         const resultado = await consultarMesasLibresAhora(req.session.panelToken, comensales,req.ip);
         //Consultar el plano completo de la sala
         const sala = await consultarSala(req.session.panelToken,req.ip);
-        res.render('trabajador/consultarMesasLibresAhora', {
+        res.render('trabajador/sentarClientesSinReserva', {
             mesas: resultado.tables,
             sala,
             comensales,
@@ -1021,7 +1021,7 @@ router.get('/consultarMesasLibresAhora', comprobarSesion, async (req, res) => {
             });
         }
         //MOSTRAR EL ERROR
-        return res.status(error.status || 500).render('trabajador/consultarMesasLibresAhora', {
+        return res.status(error.status || 500).render('trabajador/sentarClientesSinReserva', {
             mesas: null,
             sala: null,
             comensales: req.query.comensales || '',
@@ -1042,7 +1042,7 @@ router.post('/sentarClientes', comprobarSesion, async (req, res) => {
         idsMesas = idsMesas.map(Number);
         // Validar los datos
         if (!Number.isInteger(comensales) || comensales < 1 || idsMesas.length === 0 || idsMesas.some(id => !Number.isInteger(id) || id < 1) || new Set(idsMesas).size !== idsMesas.length) {
-            return res.status(400).render('trabajador/consultarMesasLibresAhora', {
+            return res.status(400).render('trabajador/sentarClientesSinReserva', {
                 mesas: null,
                 sala: null,
                 comensales: req.body.comensales,
@@ -1063,7 +1063,7 @@ router.post('/sentarClientes', comprobarSesion, async (req, res) => {
             });
         }
         //MOSTRAR EL ERROR
-        return res.status(error.status || 500).render('trabajador/consultarMesasLibresAhora', {
+        return res.status(error.status || 500).render('trabajador/sentarClientesSinReserva', {
             mesas: null,
             sala: null,
             comensales: req.body.comensales || '',

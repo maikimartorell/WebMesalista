@@ -741,8 +741,8 @@ router.post('/personal/:id/modificar', comprobarAdmin, async (req, res) => {
         if (req.body.rol) {
             cambios.role = req.body.rol;
         }
-        if (req.body.activa !== undefined) {
-            cambios.active = req.body.activa === 'true';
+        if (req.body.activo !== undefined) {
+            cambios.active = req.body.activo === 'true';
         }
         if (req.body.contrasena) {
             cambios.password = req.body.contrasena;
