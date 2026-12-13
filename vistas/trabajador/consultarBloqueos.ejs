@@ -64,8 +64,10 @@
                             <input type="time" id="time" name="time" value="<%= hora || '' %>" required>
                             <div class="botones">
                                 <button type="submit">Consultar bloqueos</button>
+                                <a href="/trabajador/bloqueos">
+                                    <button type="button">Consultar todos</button>
+                                </a>
                             </div>
-                            <a href="/trabajador/bloqueos">Consultar todos</a>
                         </form>
                     </div>
                 </div>
@@ -238,7 +240,6 @@
 
         <p>© 2026 MesaLista. Todos los derechos reservados.</p>
     </footer>
-    <script src="/src/cliente/index.js"></script>
     <script>
         //RECUPERAR LOS ELEMENTOS DEL FORMULARIO
         const formulario = document.getElementById('formCrearBloqueo');
