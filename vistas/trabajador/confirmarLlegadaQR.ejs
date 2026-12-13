@@ -9,6 +9,7 @@
     <link rel="icon" href="/imagenes/logoMesaLista.svg"/>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/generica.css">
+    <link rel="stylesheet" href="tarjeta.css">
     <link rel="stylesheet" href="/coloresTrabajador.css">
 </head>
 <body class="paginaTrabajador">
@@ -46,7 +47,7 @@
             <div class="titulo">
                 <h1>Confirmar llegada del cliente</h1>
                 <% if (typeof reserva !== 'undefined' && reserva) { %>
-                    <p>La llegada se ha registrado correctamente.</p>
+                    
                 <% } else { %>
                     <p>Se ha leído correctamente el código QR.</p>
                 <% } %>
@@ -59,6 +60,7 @@
                     <p class="mensaje"><%= mensaje %></p>
                 <% } %>
                 <% if (typeof reserva !== 'undefined' && reserva) { %>
+                    <div class="tarjeta">
                     <h2>Datos de la reserva</h2>
                     <p><strong>Número de reserva:</strong> <%= reserva.id %></p>
                     <p><strong>Fecha:</strong> <%= reserva.date %></p>
@@ -66,6 +68,7 @@
                     <p><strong>Comensales:</strong> <%= reserva.party %></p>
                     <p><strong>Mesa:</strong> <%= reserva.table || 'Pendiente de asignar' %></p>
                     <p><strong>Estado:</strong> <%= reserva.status %></p>
+                    </div>
                 <% } else { %>
                     <p>Selecciona cómo quieres registrar la llegada:</p>
                     <form action="/trabajador/registrarLlegadaQR/confirmar" method="POST">
@@ -89,7 +92,7 @@
                         <button type="button">Volver al inicio</button>
                     </a>
                 </div>
-            </div>
+            </div> 
         </section>
     </main>
 

@@ -97,7 +97,7 @@
                                 <br>
                                 <input type="tel" id="phone" name="phone" value="<%= (typeof datos !== 'undefined' && datos) ? datos.phone : '' %>" required>
                                 <hr>
-                                <br><br>
+                                <br>
                                 <!-- OPCIONES ADICIONALES -->
                                 <h3>Opciones adicionales</h3>
                                 <label for="menu_options">Opciones de menú:</label>
@@ -110,7 +110,7 @@
                                 <br>
                                 <label for="note">Nota:</label>
                                 <br>
-                                <textarea id="note" name="note" maxlength="200" rows="4" cols="40"><%= (typeof datos !== 'undefined' && datos) ? datos.note : '' %></textarea>
+                                <textarea id="note" name="note" maxlength="200" rows="4" cols="40" placeholder="Apunte cualquier dato de interés sobre la reserva."><%= (typeof datos !== 'undefined' && datos) ? datos.note : '' %></textarea>
                                 <br><br>
                                 <p> Si el cliente da su consentimiento, puedes indicar las opciones de menú y añadir una nota para la reserva.
                                 </p>
