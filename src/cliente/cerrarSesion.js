@@ -19,8 +19,7 @@ async function cerrarSesion(token, ip) {
     );
     //COMPROBAR SI EL CIERRE DE SESIÓN HA SIDO CORRECTO
     if (!respuesta.ok) {
-        const error = new Error('Error al cerrar sesión en Azure');
-
+        const error = new Error('Error al cerrar sesión');
         error.status = respuesta.status;
         throw error;
     }

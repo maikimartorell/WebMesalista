@@ -19,13 +19,13 @@ async function actualizarPerfil(token, datos,ip) {
     const resultado = await respuesta.json();
     //COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al modificar el perfil'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al modificar el perfil');
         error.status = respuesta.status;
         throw error;
     }
     //DEVOLVER LOS DATOS ACTUALIZADOS DEL PERFIL
     return resultado;
 }
+
 module.exports = actualizarPerfil;

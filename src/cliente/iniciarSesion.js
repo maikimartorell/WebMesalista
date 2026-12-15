@@ -28,7 +28,6 @@ async function iniciarSesion(datos,ip){
     //COMPROBAMOS SI EL INICIO DE SESION HA SIDO CORRECTO
     if(!respuesta.ok) {
         const error = new Error('Error al iniciar sesión');
-
         error.status = respuesta.status;
         throw error;
     }

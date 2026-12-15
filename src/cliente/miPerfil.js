@@ -13,18 +13,14 @@ async function obtenerPerfil(token,ip) {
             }
         }
     );
-
     //LEER LA RESPUESTA DEL SERVIDOR
     const resultado = await respuesta.json();
-
     //COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
     if (!respuesta.ok) {
         const error = new Error('Error al obtener el perfil');
-
         error.status = respuesta.status;
         throw error;
     }
-
     //DEVOLVER LOS DATOS DEL PERFIL
     return resultado;
 }

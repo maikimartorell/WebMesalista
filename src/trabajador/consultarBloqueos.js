@@ -26,9 +26,8 @@ async function consultarBloqueos(token, fecha,ip) {
     const resultado = await respuesta.json();
     //COMPROBAR SI HA HABIDO ALGUN ERROR
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al consultar los bloqueos'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al consultar los bloqueos');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;

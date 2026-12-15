@@ -21,9 +21,8 @@ async function crearReserva(token, datos,ip) {
     );
     const resultado = await respuesta.json();
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al crear la reserva'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al crear la reserva');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;

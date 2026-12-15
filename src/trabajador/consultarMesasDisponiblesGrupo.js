@@ -18,12 +18,10 @@ async function consultarMesasDisponiblesGrupo(token, idSolicitud,ip) {
     const resultado = await respuesta.json();
     //COMPROBAR SI SE HA PRODUCIDO ALGÚN ERROR
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al consultar las mesas disponibles'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al consultar las mesas disponibles');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
-
         throw error;
     }
     //DEVOLVER LAS MESAS

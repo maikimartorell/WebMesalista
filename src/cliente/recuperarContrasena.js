@@ -15,19 +15,15 @@ async function recuperarContrasena(email,ip) {
             body: JSON.stringify({email})
         }
     );
-
-    // LEER LA RESPUESTA DEL SERVIDOR
+    //LEER LA RESPUESTA DEL SERVIDOR
     const resultado = await respuesta.json();
-
-    // COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
+    //COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
     if (!respuesta.ok) {
         const error = new Error('Error al solicitar la recuperción');
-
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;
     }
-
     //DEVOLVER LA REPUESTA DEL PERFIL
     return resultado;
 }

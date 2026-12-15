@@ -3,7 +3,6 @@ const { API_URL } = require('../../configuracion');
 
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION modificarReserva QUE UTILIZARÁ SERVIDOR.JS
-
 //ESTA CLASE PERMITE MODIFICAR RESERVAS A UN USUARIO
 async function consultarHorariosGrupo(fecha,ip) {
     //ENVIAR PETICIÓN GET PARA CONSULTAR LOS HORARIOS DE GRUPO
@@ -18,11 +17,9 @@ async function consultarHorariosGrupo(fecha,ip) {
     );
     //LEER LA RESPUESTA DEL SERVIDOR
     const resultado = await respuesta.json();
-    // COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
+    //COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al consultar los horarios de grupo'
-        );
+        const error = new Error(resultado.error?.message || 'Error al consultar los horarios de grupo');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;

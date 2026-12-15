@@ -20,11 +20,9 @@ async function modificarMesa(token, idMesa, datos, ip) {
         }
     );
     const resultado = await respuesta.json();
-
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al modificar la mesa'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al modificar la mesa');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         error.field = resultado.error?.field;

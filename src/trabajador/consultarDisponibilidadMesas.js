@@ -8,13 +8,11 @@ async function consultarDisponibilidadMesas(token, fecha, comensales, ip) {
         date: fecha,
         party: comensales
     });
-
     //CABECERAS DE LA PETICIÓN
     const cabeceras = {
         'Authorization': `Bearer ${token}`,
         'X-Forwarded-For': ip
     };
-
     //ENVIAR PETICION GET PARA CONSULTAR LA DISPONIBILIDAD
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/availability?${parametros.toString()}`,
@@ -27,9 +25,8 @@ async function consultarDisponibilidadMesas(token, fecha, comensales, ip) {
     const resultado = await respuesta.json();
     // COMPROBAR SI SE HA PRODUCIDO UN ERROR
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al consultar la disponibilidad'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al consultar la disponibilidad');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;

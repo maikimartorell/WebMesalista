@@ -94,9 +94,10 @@ router.post('/registro', async (req, res) => {
     };
     try {
         //UTILIZAMOS LA FUNCIÓN registrarUsuario DEFINIDA EN registro.js
-        const resultado = await registrarUsuario(datos,req.ip);
+        await registrarUsuario(datos,req.ip);
         return res.redirect('/iniciarSesion?mensaje=¡Usuario%20registrado%20correctamente!');
 
+    //EN EL CASO DE ERROR, VOLVEMOS A MANDAR AL USUARIO A LA PAGINA DE REGISTRO
     } catch (error) {
         return res.status(error.status || 500).render('cliente/registro', {
             error: error.message
@@ -107,7 +108,7 @@ router.post('/registro', async (req, res) => {
 
 
 //////////////////////////////////////////////////////////////////////////////////
-//INICIAR SESIÓN
+//INICIAR SESION
 //////////////////////////////////////////////////////////////////////////////////
 //MOSTRAR LA PAGINA PARA QUE EL USUARIO PUEDA INICIAR SESION
 router.get('/iniciarSesion', (req, res) => {
@@ -118,7 +119,7 @@ router.get('/iniciarSesion', (req, res) => {
     });
 });
 
-//OBTENER LOS DATOS PARA INCIR SESION Y MANDARSELOS AL SERVIDOR, ENVIAR LA RESPUESTA DEL SERVIDOR....
+//OBTENER LOS DATOS PARA INCIR SESION Y MANDARSELOS AL SERVIDOR, RECIBIR LA RESPUESTA DEL SERVIDOR....
 router.post('/iniciarSesion', async (req, res) => {
     //VARIABLE QUE ALMACENA LOS DATOS DE INICIO DE SESION
     const datos = {
@@ -145,7 +146,7 @@ router.post('/iniciarSesion', async (req, res) => {
             return res.redirect('/');
         });
     } catch (error) {
-            // MOSTRAR UN MENSAJE CLARO SEGUN EL ERROR
+            // MOSTRAR UN MENSAJE SEGUN EL ERROR
             let mensaje = error.message;
 
             if (error.status === 401) {
@@ -192,20 +193,15 @@ router.post('/cerrarSesion', async (req, res) => {
 //OBTENER DATOS DEL PERFIL
 //////////////////////////////////////////////////////////////////////////////////
 router.get('/miPerfil', async (req, res) => {
-
     // COMPROBAR SI EL USUARIO HA INICIADO SESIÓN
     if (!req.session.token) {
             return res.redirect('/iniciarSesion?error=Debes%20iniciar%20sesión%20para%20consultar%20tu%20perfil.');
-        }
-
+    }
     try {
-
         //CONSULTAR EL PERFIL EN LA API UTILIZANDO EL TOKEN GUARDADO
         const resultado = await obtenerPerfil(req.session.token,req.ip);
-
         //MOSTRAR LA PÁGINA CON LOS DATOS DEL USUARIO
         res.render('cliente/miPerfil', {usuario: resultado.user});
-
     } catch (error) {
         return res.status(error.status || 500).render('cliente/miPerfil', {
             error: error.message,
@@ -216,23 +212,18 @@ router.get('/miPerfil', async (req, res) => {
 
 
 //////////////////////////////////////////////////////////////////////////////////
-// MODIFICAR PERFIL
+//MODIFICAR PERFIL
 //////////////////////////////////////////////////////////////////////////////////
 router.get('/modificarPerfil', async (req, res) => {
-
-    // COMPROBAR SI EL USUARIO HA INICIADO SESIÓN
+    //COMPROBAR SI EL USUARIO HA INICIADO SESIÓN
     if (!req.session.token) {
         return res.redirect('/iniciarSesion?error=Debes%20iniciar%20sesi%C3%B3n%20para%20modificar%20tu%20perfil.');
     }
-
     try {
-
-        // CONSULTAR EL PERFIL EN LA API
+        //CONSULTAR EL PERFIL EN LA API
         const resultado = await obtenerPerfil(req.session.token,req.ip);
-
-        // MOSTRAR EL FORMULARIO CON LOS DATOS ACTUALES
+        //MOSTRAR EL FORMULARIO CON LOS DATOS ACTUALES
         res.render('cliente/modificarPerfil', {usuario: resultado.user});
-
     } catch (error) {
         return res.status(error.status || 500).render('cliente/modificarPerfil', {
             error: error.message,
@@ -241,7 +232,7 @@ router.get('/modificarPerfil', async (req, res) => {
     }
 });
 
-//UNICAMENTE PODEMOS MODIFICAR LOS DATOS name Y phone
+//UNICAMENTE PODEMOS MODIFICAR LOS DATOS name Y phone!!!!
 router.post('/modificarPerfil', async (req, res) => {
     //COMPROBAR SI EL USUARIO HA INICIADO SESIÓN
     if (!req.session.token) {
@@ -268,13 +259,12 @@ router.post('/modificarPerfil', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //RECUPERAR CONTRASEÑA OJO CON RECUPERAR CONTRASEÑA SOLICITAS QUE TE ENVIEN UN MAIL PARA PONER UNA NUEVA CONTRASEÑA, ESA NUEVA CONTRASEÑA SE PONE EN RESTABLECER CONTRASEÑA(JUSTO DEBAJO DE ESTE APARTADO)!!!
 //////////////////////////////////////////////////////////////////////////////////
-
 router.get('/recuperarContrasena', (req, res) => {
-    // MOSTRAR EL FORMULARIO DE RECUPERACIÓN
+    //MOSTRAR EL FORMULARIO DE RECUPERACIÓN
     res.render('cliente/recuperarContrasena');
-
 });
 
+//AQUI SE PONE EL MAIL Y SE ENVIA UN CORREO A ESE MAIL PARA RECUPERAR CONTRASEÑA, PARA PONER LA NUEVA CONTRASEÑA HAY Q IR A RESTABLECER CONTRASEÑA
 router.post('/recuperarContrasena', async (req, res) => {
     try {
         //RECOGER EL CORREO DEL FORMULARIO
@@ -297,7 +287,6 @@ router.post('/recuperarContrasena', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //RESTABLECER CONTRASEÑA
 //////////////////////////////////////////////////////////////////////////////////
-
 router.get('/restablecer', (req, res) => {
     //RECUPERAR EL TOKEN DEL ENLACE DEL CORREO
     const token = req.query.token;
@@ -371,7 +360,6 @@ router.get('/reservar', async (req, res) => {
     try {
         //CONSULTAR LA CONFIGURACION DEL RESTAURANTE, AQUI OBTENEMOS LOS PARAMETROS DE NUMERO MAXIMO DE COMENSALES, PRECIO DE RESERVA...
         const configuracion = await obtenerConfiguracion(req.ip);
-
         //MOSTRAR EL FORMULARIO DE RESERVA
         res.render('cliente/reservar', {
             fecha: '',
@@ -379,8 +367,7 @@ router.get('/reservar', async (req, res) => {
             configuracion: configuracion,
             usuarioAutenticado: !!req.session.token
         });
-
-        } catch (error) {
+    } catch (error) {
         return res.status(error.status || 500).render('cliente/reservar', {
             error: error.message,
             fecha: '',
@@ -398,17 +385,17 @@ router.post('/reservar', async (req, res) => {
     const comensales = req.body.comensales;
     try {
         //CONSULTAR LAS HORAS DISPONIBLES EN LA API
+        //PARA ESTA ACCION NO HACE FALTA TENER SESION INICIADA NI CUENTA CREADA
         const resultado = await consultarDisponibilidad(fecha, comensales,req.ip);
-
         //CONSULTAR LA CONFIGURACION DEL RESTAURANTE
         const configuracion = await obtenerConfiguracion(req.ip);
-
         //MOSTRAR LOS HORARIOS DISPONIBLES
         res.render('cliente/reservar', {
             horarios: resultado.times,
             fecha: fecha,
             comensales: comensales,
             configuracion: configuracion,
+            //CON !! NO ENVIAMOS EL TOKEN, LO Q HACEMOS ES ENVIAR UN BOOLEANO INDICANDO SI TIENE SESION INICIADA(TRUE) O NO(FALSE)
             usuarioAutenticado: !!req.session.token
         });
         } catch (error) {
@@ -432,6 +419,7 @@ router.post('/confirmarReserva', async (req, res) => {
         return res.redirect('/iniciarSesion');
     }
     //COMPROBAR SI EL CLIENTE HA ACEPTADO EL CONSENTIMIENTO
+    //PARA VERIFICAR QUE EL CLIENTE HA ACEPTADO LA CASILLA DEL CONSENTIEMIENTO PARA OBTENER SUS DATOS AL INTRODUCIR SU DIETA Y/O UNA NOTA PARA LA RESERVA
     const consentimiento = req.body.consent === 'true';
     //RECOGER LAS OPCIONES DE MENU SELECCIONADAS
     let opcionesMenu = req.body.menu_options || [];
@@ -439,15 +427,10 @@ router.post('/confirmarReserva', async (req, res) => {
     if (!Array.isArray(opcionesMenu)) {
         opcionesMenu = [opcionesMenu];
     }
-    //PARA VERIFICAR QUE EL CLIENTE HA ACEPTADO LA CASILLA DEL CONSENTIEMIENTO PARA OBTENER SUS DATOS AL INTRODUCIR SU DIETA Y/O UNA NOTA PARA LA RESERVA
     //RECOGER LA NOTA
     const nota = req.body.note ? req.body.note.trim() : '';
-
     //COMPROBAR SI EL CLIENTE HA INTRODUCIDO PREFERENCIAS
-    const hayPreferencias =
-        opcionesMenu.length > 0 ||
-        nota !== '';
-
+    const hayPreferencias = opcionesMenu.length > 0 || nota !== '';
     //EXIGIR CONSENTIMIENTO SI HA INTRODUCIDO PREFERENCIAS
     if (hayPreferencias && !consentimiento) {
         return res.status(400).render('cliente/reservar', {
@@ -468,7 +451,6 @@ router.post('/confirmarReserva', async (req, res) => {
     //SOLO INCLUIR LAS OPCIONES Y LA NOTA SI HAY CONSENTIMIENTO
     if (consentimiento) {
         datos.menu_options = opcionesMenu.map(Number);
-
         if (nota !== '') {
             datos.note = nota;
         }
@@ -506,13 +488,12 @@ router.post('/confirmarReserva', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //VINCULAR UNA RESERVA HECHA PRESENCIALMENTE O POR TELEFONO A LA CUENTA
 //////////////////////////////////////////////////////////////////////////////////
-
 router.get('/vincularReserva', (req, res) => {
-    // COMPROBAR QUE EL USUARIO HA INICIADO SESION
+    //COMPROBAR QUE EL USUARIO HA INICIADO SESION
     if (!req.session.token) {
         return res.redirect('/iniciarSesion');
     }
-    // MOSTRAR EL FORMULARIO
+    //MOSTRAR EL FORMULARIO
     res.render('cliente/vincularReserva', {
         error: null
     });
@@ -523,14 +504,12 @@ router.post('/vincularReserva', async (req, res) => {
     if (!req.session.token) {
         return res.redirect('/iniciarSesion');
     }
-
     try {
         //RECUPERAR LOS DATOS DEL FORMULARIO
         const datos = {
             code: req.body.code,
             phone: req.body.phone
         };
-
         //VINCULAR LA RESERVA A LA CUENTA DEL CLIENTE
         await vincularReserva(req.session.token, datos,req.ip);
         // REDIRIGIR A MIS RESERVAS
@@ -843,27 +822,20 @@ router.post('/solicitarReservaGrupo', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //PAGAR LA SEÑAL DE UNA RESERVA (PAAGAR RESERVAS DE GRUPO)
 //////////////////////////////////////////////////////////////////////////////////
-
 router.post('/pagarReserva/:id', async (req, res) => {
-
-    // COMPROBAR QUE EL USUARIO HA INICIADO SESION
+    //COMPROBAR QUE EL USUARIO HA INICIADO SESION
     if (!req.session.token) {
         return res.redirect('/iniciarSesion');
     }
-
     try {
-
-        // INICIAR EL PAGO DE LA RESERVA EN AZURE
+        //INICIAR EL PAGO DE LA RESERVA EN AZURE
         const resultado = await pagarReserva(req.session.token, req.params.id,req.ip);
-
-        // REDIRIGIR AL CLIENTE A PAYPAL
+        //REDIRIGIR AL CLIENTE A PAYPAL
         res.redirect(resultado.approve_url);
-
     } catch (error) {
         try {
             const resultadoSolicitudes = await obtenerMisSolicitudesGrupo(req.session.token,req.ip);
             const resultadoReservas = await obtenerMisReservas(req.session.token,req.ip);
-
             return res.status(error.status || 500).render('cliente/misSolicitudesGrupo', {
                 error: error.message,
                 solicitudes: resultadoSolicitudes.requests,
@@ -882,11 +854,10 @@ router.post('/pagarReserva/:id', async (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 //EL OBTENER RESULTADO DEL PAGO DE UNA RESERVA
 //////////////////////////////////////////////////////////////////////////////////
-
 router.get('/resultadoPago', (req, res) => {
-    // RECUPERAR EL RESULTADO DEL PAGO
+    //RECUPERAR EL RESULTADO DEL PAGO
     const pago = req.query.pago;
-    // MOSTRAR LA PAGINA CON EL RESULTADO
+    //MOSTRAR LA PAGINA CON EL RESULTADO
     res.render('cliente/resultadoPago', {
         pago: pago
     });
@@ -896,7 +867,6 @@ router.get('/resultadoPago', (req, res) => {
 //////////////////////////////////////////////////////////////////////////////////
 // CONSULTAR MIS SOLICITUDES DE GRUPO
 //////////////////////////////////////////////////////////////////////////////////
-
 router.get('/misSolicitudesGrupo', async (req, res) => {
     //COMPROBAR QUE EL USUARIO HA INICIADO SESION
     if (!req.session.token) {
@@ -923,31 +893,27 @@ router.get('/misSolicitudesGrupo', async (req, res) => {
 
 
 //////////////////////////////////////////////////////////////////////////////////
-// RETIRAR UNA SOLICITUD DE GRUPO
+//RETIRAR UNA SOLICITUD DE GRUPO
 //////////////////////////////////////////////////////////////////////////////////
 router.post('/retirarSolicitudGrupo/:id', async (req, res) => {
-    // COMPROBAR QUE EL USUARIO HA INICIADO SESION
+    //COMPROBAR QUE EL USUARIO HA INICIADO SESION
     if (!req.session.token) {
         return res.redirect('/iniciarSesion');
     }
     try {
         //RETIRAR LA SOLICITUD DE GRUPO
         await retirarSolicitudGrupo(req.session.token, req.params.id,req.ip);
-
         //VOLVER A MIS SOLICITUDES
         return res.redirect('/misSolicitudesGrupo');
-
     } catch (error) {
         try {
             const resultadoSolicitudes = await obtenerMisSolicitudesGrupo(req.session.token,req.ip);
             const resultadoReservas = await obtenerMisReservas(req.session.token,req.ip);
-
             return res.status(error.status || 500).render('cliente/misSolicitudesGrupo', {
                 error: error.message,
                 solicitudes: resultadoSolicitudes.requests,
                 reservas: resultadoReservas.reservations
             });
-
         } catch (errorConsulta) {
             return res.status(error.status || 500).render('cliente/misSolicitudesGrupo', {
                 error: error.message,

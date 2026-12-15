@@ -9,7 +9,6 @@ async function crearReservaPresencial(token, datos, ip) {
         'Authorization': `Bearer ${token}`,
         'X-Forwarded-For': ip
     };
-
     //ENVIAR PETICIÓN POST
     const respuesta = await fetch(
         `${API_URL}/api/v1/panel/reservations`,
@@ -23,9 +22,8 @@ async function crearReservaPresencial(token, datos, ip) {
     const resultado = await respuesta.json();
     //COMPROBAR SI SE HA PRODUCIDO ALGUN ERROR
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al crear la reserva presencial'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al crear la reserva presencial');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;

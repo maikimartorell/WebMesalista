@@ -25,14 +25,10 @@ async function exportarExcelAgenda(token, fecha,ip) {
     //SI HAY UN ERROR, LA API DEVUELVE JSON
     if (!respuesta.ok) {
         const resultado = await respuesta.json();
-
-        const error = new Error(
-            resultado.error?.message || 'Error al exportar la agenda'
-        );
-
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al exportar la agenda');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
-
         throw error;
     }
     //RECUPERAR EL ARCHIVO CSV SIN TRANSFORMARLO

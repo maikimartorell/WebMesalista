@@ -3,7 +3,6 @@ const { API_URL } = require('../../configuracion');
 
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION vincularReserva QUE UTILIZARÁ SERVIDOR.JS
-
 //ESTA CLASE PERMITE PODER VINCULAR UNA RESERVA REALIZADA POR TELEFONO O PRESENCIALMENTE A TU CUENTA A TRAVES DE UN CODIGO (QUE DARA EL RESTAURANTE) Y EL TELEFONO
 async function vincularReserva(token, datos,ip) {
     //ENVIAR PETICIÓN POST PARA VINCULAR LA RESERVA
@@ -21,12 +20,10 @@ async function vincularReserva(token, datos,ip) {
     );
     //LEER LA RESPUESTA DE LA API
     const resultado = await respuesta.json();
-
     //COMPROBAR SI SE HA PRODUCIDO ALGÚN ERROR
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al vincular la reserva'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al vincular la reserva');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;

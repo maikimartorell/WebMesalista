@@ -20,9 +20,8 @@ async function cerrarLocal(token, pin,ip) {
     const resultado = await respuesta.json();
     //COMPROBAR SI HA HABIDO ALGÚN ERROR
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al cerrar el local'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al cerrar el local');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;

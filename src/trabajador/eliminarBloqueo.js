@@ -21,9 +21,8 @@ async function eliminarBloqueo(token, idBloqueo,ip) {
     const resultado = await respuesta.json();
     //COMPROBAR SI HA HABIDO ALGÚN ERROR
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al eliminar el bloqueo'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al eliminar el bloqueo');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;

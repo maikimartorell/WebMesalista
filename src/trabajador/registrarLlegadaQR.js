@@ -23,9 +23,8 @@ async function registrarLlegadaQR(token, qr, early, ip) {
     const resultado = await respuesta.json();
     //COMPROBAR SI SE HA PRODUCIDO ALGÚN ERROR
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al registrar la llegada del cliente'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al registrar la llegada del cliente');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         error.field = resultado.error?.field;

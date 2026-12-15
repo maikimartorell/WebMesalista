@@ -1,7 +1,6 @@
 //DIRECCIÓN DE LA API DEL SERVIDOR MESALISTA
 const { API_URL } = require('../configuracion');
 
-
 async function restablecerContrasena(token, password,ip) {
     //ENVIAR PETICIÓN POST PARA RESTABLECER LA CONTRASEÑA
     const respuesta = await fetch(
@@ -23,14 +22,14 @@ async function restablecerContrasena(token, password,ip) {
     const resultado = await respuesta.json();
     //COMPROBAR SI LA PETICIÓN HA SIDO CORRECTA
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al restablecer la contraseña'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al restablecer la contraseña');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;
     }
-    // DEVOLVER LA RESPUESTA DEL SERVIDOR
+    //DEVOLVER LA RESPUESTA DEL SERVIDOR
     return resultado;
 }
+
 module.exports = restablecerContrasena;

@@ -3,7 +3,6 @@ const { API_URL } = require('../configuracion');
 
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION consultarHorario QUE UTILIZARÁ SERVIDOR.JS
-
 //ESTA CLASE PERMITE AL ADMIN CONSULTAR LOS HORARIOS DEL RESTAURANTE
 async function consultarHorario(token, ip) {
     const respuesta = await fetch(`${API_URL}/api/v1/admin/schedule`, {
@@ -13,21 +12,15 @@ async function consultarHorario(token, ip) {
             'X-Forwarded-For': ip
         }
     });
-
     const resultado = await respuesta.json();
-
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al consultar los horarios.'
-        );
-
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al consultar los horarios.');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         error.field = resultado.error?.field;
-
         throw error;
     }
-
     return resultado;
 }
 

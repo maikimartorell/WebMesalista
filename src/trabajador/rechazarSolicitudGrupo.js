@@ -19,9 +19,8 @@ async function rechazarSolicitudGrupo(token, idSolicitud, reply,ip) {
     );
     const resultado = await respuesta.json();
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al rechazar la solicitud de grupo'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al rechazar la solicitud de grupo');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;

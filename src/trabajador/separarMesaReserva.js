@@ -2,7 +2,6 @@ const { API_URL } = require('../configuracion');
 
 //LA FUNCION ES ASINCRONA PORQUE VA A COMUNICARSE CON OTRO SERVIDOR
 //FUNCION separarMesaReserva QUE UTILIZARÁ SERVIDOR.JS
-
 //ESTA CLASE PERMITE PERMITE UNIR UNA MESA(O MESAS) A UNA RESERVA
 async function separarMesaReserva(token, idReserva, idMesa,ip) {
     const respuesta = await fetch(
@@ -21,9 +20,8 @@ async function separarMesaReserva(token, idReserva, idMesa,ip) {
     );
     const resultado = await respuesta.json();
     if (!respuesta.ok) {
-        const error = new Error(
-            resultado.error?.message || 'Error al separar la mesa de la reserva'
-        );
+        //CON LA ? DE resultado.error? NOS ASEGURAMOS Q NO HAYA ERROR EN EL CASO DE Q NO EXISTA resultado.error
+        const error = new Error(resultado.error?.message || 'Error al separar la mesa de la reserva');
         error.status = respuesta.status;
         error.code = resultado.error?.code;
         throw error;
